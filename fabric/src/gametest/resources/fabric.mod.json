@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}-gametest",
+	"version": "${mod_version}",
+	"name": "${mod_name} Game Tests",
+	"icon": "assets/containerexport/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"io.github.brainage04.containerexport.ContainerExportGameTest"
+		]
+	}
+}

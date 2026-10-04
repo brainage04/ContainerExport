@@ -1,0 +1,215 @@
+package io.github.brainage04.containerexport;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import io.github.brainage04.containerexport.mixin.ContainerScreenAccess;
+import io.github.brainage04.fabricmoddingconventions.ClientGameTestServers;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import org.lwjgl.glfw.GLFW;
+
+@SuppressWarnings("UnstableApiUsage")
+public final class ContainerExportGameTest implements FabricClientGameTest {
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        ClientGameTestServers.withDedicatedServer(context, "ContainerExport GameTest", server -> {
+            BlockPos position = server.computeOnServer(minecraftServer -> {
+                var player = minecraftServer.getPlayerList().getPlayers().getFirst();
+                BlockPos pos = player.blockPosition().offset(2, 0, 0);
+                player.level().setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
+                ChestBlockEntity chest = (ChestBlockEntity) player.level().getBlockEntity(pos);
+                ItemStack diamond = new ItemStack(Items.DIAMOND, 5);
+                diamond.set(DataComponents.CUSTOM_NAME, Component.literal("Test Gem")
+                        .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+                diamond.set(DataComponents.LORE, new ItemLore(List.of(
+                        Component.literal("Cost: 10 coins").withStyle(ChatFormatting.GOLD))));
+                CompoundTag custom = new CompoundTag();
+                custom.putString("menu_entry", "gem");
+                diamond.set(DataComponents.CUSTOM_DATA, CustomData.of(custom));
+                chest.setItem(0, diamond);
+                ItemStack sword = new ItemStack(Items.IRON_SWORD);
+                sword.setDamageValue(3);
+                sword.enchant(minecraftServer.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                        .getOrThrow(Enchantments.UNBREAKING), 2);
+                sword.remove(DataComponents.ATTRIBUTE_MODIFIERS);
+                chest.setItem(1, sword);
+                player.getInventory().setItem(9, new ItemStack(Items.APPLE, 4));
+                player.openMenu(new SimpleMenuProvider((id, inventory, ignored) ->
+                        ChestMenu.threeRows(id, inventory, chest),
+                        Component.literal("Export / Test").withStyle(ChatFormatting.AQUA)));
+                return pos;
+            });
+            context.waitForScreen(ContainerScreen.class);
+            context.waitFor(client -> client.player.containerMenu.getSlot(0).getItem().getCount() == 5);
+            Path directory = context.computeOnClient(client ->
+                    client.gameDirectory.toPath().resolve("container-exports"));
+            Set<Path> before = files(directory, ".json");
+            context.getInput().pressKey(GLFW.GLFW_KEY_F8);
+            Path exported = onlyNew(directory, ".json", before);
+            JsonObject data = json(exported);
+            check(data.get("size").getAsInt() == 63, "all chest and player slots");
+            check(data.get("rows").getAsInt() == 3, "chest row count");
+            check(data.get("containerSize").getAsInt() == 27, "container size");
+            check(data.get("playerInventorySize").getAsInt() == 36, "player inventory size");
+            check(data.get("menuType").getAsString().equals("minecraft:generic_9x3"), "menu type");
+            check(data.get("serverAddress").getAsString().startsWith("localhost:"), "server address");
+            java.time.OffsetDateTime.parse(data.get("timestamp").getAsString());
+            check(data.getAsJsonObject("title").get("plain").getAsString().equals("Export / Test"), "title text");
+            check(data.getAsJsonObject("title").get("json").toString().contains("aqua"), "title formatting");
+            check(exported.getFileName().toString().matches("[0-9]{8}-[0-9]{6}-Export-Test(-[0-9]+)?\\.json"), "safe filename");
+            JsonArray slots = data.getAsJsonArray("slots");
+            JsonObject gem = slots.get(0).getAsJsonObject();
+            check(gem.get("itemId").getAsString().equals("minecraft:diamond"), "item id");
+            check(gem.get("count").getAsInt() == 5, "item count");
+            check(gem.get("inventory").getAsString().equals("container"), "container ownership");
+            check(gem.getAsJsonObject("displayName").get("plain").getAsString().equals("Test Gem"), "display name");
+            check(gem.get("components").toString().contains("minecraft:custom_data"), "full components");
+            check(gem.get("componentPatch").toString().contains("green"), "component formatting");
+            check(slots.get(2).getAsJsonObject().get("empty").getAsBoolean(), "explicit empty slot");
+            check(slots.get(27).getAsJsonObject().get("inventory").getAsString().equals("player"), "player ownership");
+            check(slots.get(27).getAsJsonObject().get("itemId").getAsString().equals("minecraft:apple"), "player item");
+            context.runOnClient(client -> {
+                var ops = client.getConnection().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+                for (int index : new int[] {0, 1}) {
+                    ItemStack decoded = ItemStack.CODEC.parse(ops,
+                            slots.get(index).getAsJsonObject().get("stack")).getOrThrow();
+                    check(ItemStack.matches(decoded, client.player.containerMenu.getSlot(index).getItem()),
+                            "real ItemStack codec round trip " + index);
+                }
+                check(!client.options.advancedItemTooltips, "tooltip flag restored");
+                var screen = (AbstractContainerScreen<?>) client.gui.screen();
+                for (boolean advanced : new boolean[] {false, true}) {
+                    client.options.advancedItemTooltips = advanced;
+                    try {
+                        var actual = ((ContainerScreenAccess) screen).containerexport$tooltip(screen.getMenu().getSlot(0).getItem());
+                        JsonArray recorded = gem.getAsJsonObject("tooltips").getAsJsonArray(advanced ? "advanced" : "normal");
+                        check(recorded.size() == actual.size(), "tooltip line count");
+                        for (int i = 0; i < actual.size(); i++) {
+                            check(recorded.get(i).getAsJsonObject().get("plain").getAsString().equals(actual.get(i).getString()),
+                                    "exact rendered tooltip line " + i);
+                            var encoded = net.minecraft.network.chat.ComponentSerialization.CODEC.encodeStart(
+                                    ops, actual.get(i)).getOrThrow();
+                            check(recorded.get(i).getAsJsonObject().get("json").equals(encoded),
+                                    "exact tooltip JSON component " + i);
+                        }
+                    } finally {
+                        client.options.advancedItemTooltips = false;
+                    }
+                }
+            });
+            // Move the real cursor to the first chest slot, then use the second real keybind.
+            double[] cursor = context.computeOnClient(client -> {
+                var screen = client.gui.screen();
+                return new double[] {(screen.width / 2 - 88 + 16) * (double) client.getWindow().getScreenWidth() / screen.width,
+                        (screen.height / 2 - 84 + 26) * (double) client.getWindow().getScreenHeight() / screen.height};
+            });
+            context.getInput().setCursorPos(cursor[0], cursor[1]);
+            context.waitFor(client -> ((ContainerScreenAccess) client.gui.screen()).containerexport$hoveredSlot() != null
+                    && ((ContainerScreenAccess) client.gui.screen()).containerexport$hoveredSlot().index == 0);
+            Set<Path> sessionsBefore = files(directory, ".jsonl");
+            context.getInput().pressKey(GLFW.GLFW_KEY_F9);
+            Path session = onlyNew(directory, ".jsonl", sessionsBefore);
+            context.getInput().pressKey(GLFW.GLFW_KEY_F9);
+            try {
+                List<String> lines = Files.readAllLines(session);
+                check(lines.size() == 2, "hovered item append");
+                check(JsonParser.parseString(lines.getFirst()).getAsJsonObject().getAsJsonObject("slot")
+                        .get("itemId").getAsString().equals("minecraft:diamond"), "hovered item identity");
+            } catch (IOException e) { throw new AssertionError(e); }
+            // Auto export waits for ten quiet ticks, resets for updates, then exports each settled page once.
+            Set<Path> autoBefore = files(directory, ".json");
+            context.getInput().pressKey(GLFW.GLFW_KEY_F10);
+            context.waitTicks(3);
+            server.runOnServer(minecraftServer -> {
+                var player = minecraftServer.getPlayerList().getPlayers().getFirst();
+                ((ChestBlockEntity) player.level().getBlockEntity(position)).getItem(0).setCount(6);
+                player.containerMenu.broadcastChanges();
+            });
+            context.waitFor(client -> client.player.containerMenu.getSlot(0).getItem().getCount() == 6);
+            context.waitTicks(5);
+            check(files(directory, ".json").equals(autoBefore), "no premature auto export");
+            context.waitFor(client -> files(directory, ".json").size() > autoBefore.size());
+            Path automatic = onlyNew(directory, ".json", autoBefore);
+            check(json(automatic).getAsJsonArray("slots").get(0).getAsJsonObject().get("count").getAsInt() == 6,
+                    "auto export uses final content");
+            Set<Path> settled = files(directory, ".json");
+            context.waitTicks(20);
+            check(files(directory, ".json").equals(settled), "one export per settled page");
+            server.runOnServer(minecraftServer -> {
+                var player = minecraftServer.getPlayerList().getPlayers().getFirst();
+                ((ChestBlockEntity) player.level().getBlockEntity(position)).getItem(0).setCount(7);
+                player.containerMenu.broadcastChanges();
+            });
+            context.waitFor(client -> files(directory, ".json").size() > settled.size());
+            check(json(onlyNew(directory, ".json", settled)).getAsJsonArray("slots")
+                    .get(0).getAsJsonObject().get("count").getAsInt() == 7, "in-place page export");
+            Set<Path> afterPages = files(directory, ".json");
+            context.getInput().pressKey(GLFW.GLFW_KEY_F10);
+            server.runOnServer(minecraftServer -> minecraftServer.getPlayerList().getPlayers().getFirst().closeContainer());
+            context.waitForScreen(null);
+            context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
+            context.getInput().pressKey(GLFW.GLFW_KEY_F8);
+            JsonObject inventory = json(onlyNew(directory, ".json", afterPages));
+            check(inventory.get("menuType").isJsonNull(), "unregistered player inventory menu");
+            check(inventory.get("size").getAsInt() == 46, "player inventory screen exported");
+            // Rebinding must affect the input path, not just the Controls display.
+            context.runOnClient(client -> ContainerExport.EXPORT.setKey(
+                    com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_F7)));
+            Set<Path> reboundBefore = files(directory, ".json");
+            context.getInput().pressKey(GLFW.GLFW_KEY_F7);
+            onlyNew(directory, ".json", reboundBefore);
+            context.runOnClient(client -> ContainerExport.EXPORT.setKey(ContainerExport.EXPORT.getDefaultKey()));
+        });
+    }
+
+    private static Set<Path> files(Path directory, String extension) {
+        if (!Files.exists(directory)) return Set.of();
+        try (var paths = Files.list(directory)) {
+            return paths.filter(path -> path.getFileName().toString().endsWith(extension)).collect(Collectors.toSet());
+        } catch (IOException e) { throw new AssertionError(e); }
+    }
+
+    private static Path onlyNew(Path directory, String extension, Set<Path> before) {
+        Set<Path> added = new HashSet<>(files(directory, extension));
+        added.removeAll(before);
+        check(added.size() == 1, "exactly one new " + extension + " export, got " + added);
+        return added.iterator().next();
+    }
+
+    private static JsonObject json(Path file) {
+        try { return JsonParser.parseString(Files.readString(file)).getAsJsonObject(); }
+        catch (IOException e) { throw new AssertionError(e); }
+    }
+
+    private static void check(boolean condition, String description) {
+        if (!condition) throw new AssertionError(description);
+    }
+}

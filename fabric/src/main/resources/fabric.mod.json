@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${mod_version}",
+	"name": "${mod_name}",
+	"description": "Read-only JSON exports of container menus and hovered items.",
+	"authors": [
+		"brainage04"
+	],
+	"license": "MIT",
+	"icon": "assets/containerexport/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.brainage04.containerexport.fabric.ContainerExportFabric"
+		]
+	},
+	"mixins": [
+		"containerexport.client.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	},
+	"accessWidener": "containerexport.accesswidener"
+}
