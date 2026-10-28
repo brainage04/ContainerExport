@@ -17,7 +17,7 @@ Each slot records:
 - `inventory`: `player` when backed by the local player's inventory; otherwise `container` (including crafting inputs/results).
 - `x`, `y`, `active`: Slot layout coordinates and active state.
 - `empty`, `itemId`, `count`: Explicit emptiness, namespaced item ID (`null` when empty), and stack count.
-- `stack`: Minecraft 26.2 `ItemStack.OPTIONAL_CODEC` JSON; nonempty stacks use the normal ItemStack encoding.
+- `stack`: Minecraft 26.3 `ItemStack.OPTIONAL_CODEC` JSON; nonempty stacks use the normal ItemStack encoding.
 - `componentPatch`: `DataComponentPatch.CODEC` JSON, including removed components (`!minecraft:…` keys).
 - `components`: `DataComponentMap.CODEC` JSON of all effective serializable components, including item defaults.
 - `displayName`: Styled hover name, as plain text and component JSON; `null` when empty.

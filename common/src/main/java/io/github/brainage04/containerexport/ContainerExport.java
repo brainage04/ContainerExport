@@ -16,7 +16,6 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,9 +25,9 @@ public final class ContainerExport {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath(MOD_ID, "exports"));
-    public static final KeyMapping EXPORT = key("container", GLFW.GLFW_KEY_F8);
-    public static final KeyMapping HOVERED = key("hovered", GLFW.GLFW_KEY_F9);
-    public static final KeyMapping AUTO = key("auto", GLFW.GLFW_KEY_F10);
+    public static final KeyMapping EXPORT = key("container", InputConstants.KEY_F8);
+    public static final KeyMapping HOVERED = key("hovered", InputConstants.KEY_F9);
+    public static final KeyMapping AUTO = key("auto", InputConstants.KEY_F10);
     private static final ExportFiles FILES = new ExportFiles();
     private static boolean autoEnabled;
     private static AbstractContainerScreen<?> trackedScreen;
@@ -40,22 +39,22 @@ public final class ContainerExport {
     private ContainerExport() {}
 
     private static KeyMapping key(String name, int code) {
-        return new KeyMapping("key.containerexport." + name, InputConstants.Type.KEYSYM, code, CATEGORY);
+        return new KeyMapping("key.containerexport." + name, InputConstants.Type.KEYBOARD, code, CATEGORY);
     }
 
     public static boolean handleKey(KeyEvent event, int action) {
-        if (action == GLFW.GLFW_RELEASE) return false;
+        if (action == InputConstants.RELEASE) return false;
         boolean export = EXPORT.matches(event);
         boolean hovered = HOVERED.matches(event);
         boolean auto = AUTO.matches(event);
         if (!export && !hovered && !auto) return false;
         if (!acceptsInput()) return false;
-        if (action == GLFW.GLFW_PRESS) perform(export, hovered, auto);
+        if (action == InputConstants.PRESS) perform(export, hovered, auto);
         return true; // Consume repeats as well, without generating duplicate files or GUI actions.
     }
 
     public static boolean handleMouse(MouseButtonEvent event, int action) {
-        if (action != GLFW.GLFW_PRESS || !acceptsInput()) return false;
+        if (action != InputConstants.PRESS || !acceptsInput()) return false;
         boolean export = EXPORT.matchesMouse(event);
         boolean hovered = HOVERED.matchesMouse(event);
         boolean auto = AUTO.matchesMouse(event);

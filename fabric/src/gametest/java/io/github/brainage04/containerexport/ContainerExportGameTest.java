@@ -3,6 +3,7 @@ package io.github.brainage04.containerexport;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
 import io.github.brainage04.containerexport.mixin.ContainerScreenAccess;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
@@ -34,7 +35,6 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import org.lwjgl.glfw.GLFW;
 
 @SuppressWarnings("UnstableApiUsage")
 public final class ContainerExportGameTest implements FabricClientGameTest {
@@ -72,7 +72,7 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
             Path directory = context.computeOnClient(client ->
                     client.gameDirectory.toPath().resolve("container-exports"));
             Set<Path> before = files(directory, ".json");
-            context.getInput().pressKey(GLFW.GLFW_KEY_F8);
+            context.getInput().pressKey(InputConstants.KEY_F8);
             Path exported = onlyNew(directory, ".json", before);
             JsonObject data = json(exported);
             check(data.get("size").getAsInt() == 63, "all chest and player slots");
@@ -135,9 +135,9 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
             context.waitFor(client -> ((ContainerScreenAccess) client.gui.screen()).containerexport$hoveredSlot() != null
                     && ((ContainerScreenAccess) client.gui.screen()).containerexport$hoveredSlot().index == 0);
             Set<Path> sessionsBefore = files(directory, ".jsonl");
-            context.getInput().pressKey(GLFW.GLFW_KEY_F9);
+            context.getInput().pressKey(InputConstants.KEY_F9);
             Path session = onlyNew(directory, ".jsonl", sessionsBefore);
-            context.getInput().pressKey(GLFW.GLFW_KEY_F9);
+            context.getInput().pressKey(InputConstants.KEY_F9);
             try {
                 List<String> lines = Files.readAllLines(session);
                 check(lines.size() == 2, "hovered item append");
@@ -146,7 +146,7 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
             } catch (IOException e) { throw new AssertionError(e); }
             // Auto export waits for ten quiet ticks, resets for updates, then exports each settled page once.
             Set<Path> autoBefore = files(directory, ".json");
-            context.getInput().pressKey(GLFW.GLFW_KEY_F10);
+            context.getInput().pressKey(InputConstants.KEY_F10);
             context.waitTicks(3);
             server.runOnServer(minecraftServer -> {
                 var player = minecraftServer.getPlayerList().getPlayers().getFirst();
@@ -172,19 +172,19 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
             check(json(onlyNew(directory, ".json", settled)).getAsJsonArray("slots")
                     .get(0).getAsJsonObject().get("count").getAsInt() == 7, "in-place page export");
             Set<Path> afterPages = files(directory, ".json");
-            context.getInput().pressKey(GLFW.GLFW_KEY_F10);
+            context.getInput().pressKey(InputConstants.KEY_F10);
             server.runOnServer(minecraftServer -> minecraftServer.getPlayerList().getPlayers().getFirst().closeContainer());
             context.waitForScreen(null);
             context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
-            context.getInput().pressKey(GLFW.GLFW_KEY_F8);
+            context.getInput().pressKey(InputConstants.KEY_F8);
             JsonObject inventory = json(onlyNew(directory, ".json", afterPages));
             check(inventory.get("menuType").isJsonNull(), "unregistered player inventory menu");
             check(inventory.get("size").getAsInt() == 46, "player inventory screen exported");
             // Rebinding must affect the input path, not just the Controls display.
             context.runOnClient(client -> ContainerExport.EXPORT.setKey(
-                    com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_F7)));
+                    InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F7)));
             Set<Path> reboundBefore = files(directory, ".json");
-            context.getInput().pressKey(GLFW.GLFW_KEY_F7);
+            context.getInput().pressKey(InputConstants.KEY_F7);
             onlyNew(directory, ".json", reboundBefore);
             context.runOnClient(client -> ContainerExport.EXPORT.setKey(ContainerExport.EXPORT.getDefaultKey()));
         });

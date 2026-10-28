@@ -10,4 +10,4 @@ heavy --label containerexport-gametests -- env ALSOFT_DRIVERS=null LIBGL_ALWAYS_
 
 The convention's production client runner uses Xvfb. Headless runs need Xvfb and Mesa/OpenGL/windowing libraries, as documented by ModernMinecraftModTemplate. Recording is optional (`:fabric:recordClientGameTest`) and additionally requires ffmpeg and PipeWire tools.
 
-Build artifacts are collected under `build/libs/`: `containerexport-1.0.0.jar` (Fabric) and `containerexport-neoforge-1.0.0.jar` (NeoForge).
+Build artifacts are collected under `build/libs/`: `containerexport-1.1.0.jar` (Fabric) and `containerexport-neoforge-1.1.0.jar` (NeoForge).

@@ -1,6 +1,6 @@
 # ContainerExport
 
-A **client-only Minecraft 26.2** mod that saves the item data and text already visible in container screens as JSON. It is useful for comparing server shop, kit, perk, and recipe menus with a local implementation, without taking screenshots.
+A **client-only Minecraft 26.3** mod that saves the item data and text already visible in container screens as JSON. It is useful for comparing server shop, kit, perk, and recipe menus with a local implementation, without taking screenshots.
 
 ## Features
 
@@ -23,7 +23,7 @@ Successful exports report `Exported <n> slots to <file>` in local chat. Clicking
 
 ## Getting started
 
-Fabric is supported with Fabric Loader 0.19.3+ and Fabric API for 26.2. The template's NeoForge adapter is also included, targeting NeoForge 26.2.0.88+. Install exactly one loader JAR. Java 25 is required. No server installation, Cloth Config, or Mod Menu dependency is needed.
+Fabric is supported with Fabric Loader 0.19.5+ and Fabric API for 26.3. The template's NeoForge adapter is also included, targeting NeoForge 26.3.0.99+. Install exactly one loader JAR. Java 25 is required. No server installation, Cloth Config, or Mod Menu dependency is needed.
 
 ## Commands
 
