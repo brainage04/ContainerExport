@@ -125,7 +125,6 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                     }
                 }
             });
-            // Move the real cursor to the first chest slot, then use the second real keybind.
             double[] cursor = context.computeOnClient(client -> {
                 var screen = client.gui.screen();
                 return new double[] {(screen.width / 2 - 88 + 16) * (double) client.getWindow().getScreenWidth() / screen.width,
@@ -144,7 +143,6 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                 check(JsonParser.parseString(lines.getFirst()).getAsJsonObject().getAsJsonObject("slot")
                         .get("itemId").getAsString().equals("minecraft:diamond"), "hovered item identity");
             } catch (IOException e) { throw new AssertionError(e); }
-            // Auto export waits for ten quiet ticks, resets for updates, then exports each settled page once.
             Set<Path> autoBefore = files(directory, ".json");
             context.getInput().pressKey(GLFW.GLFW_KEY_F10);
             context.waitTicks(3);

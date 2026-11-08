@@ -23,7 +23,6 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-/** Captures on the client thread, using the same tooltip path as the open screen. */
 public final class ExportSerializer {
     private final Minecraft client;
     private final AbstractContainerScreen<?> screen;
