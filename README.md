@@ -1,6 +1,6 @@
 # ContainerExport
 
-A **client-only Minecraft 26.2** mod that saves the item data and text already visible in container screens as JSON. It is useful for comparing server shop, kit, perk, and recipe menus with a local implementation, without taking screenshots.
+ContainerExport is a **client-only Minecraft 26.2** mod that saves the item data and text already visible in container screens as JSON. It is useful for comparing server shop, kit, perk, and recipe menus with a local implementation, without taking screenshots.
 
 ## Features
 
@@ -17,7 +17,7 @@ container-exports/
 
 Container exports use `<yyyyMMdd-HHmmss>-<sanitized title>.json`. Titles are restricted to ASCII letters, digits, dots, underscores, and hyphens, capped at 80 characters, with an `untitled` fallback. A numerical suffix prevents overwriting exports taken within the same second. Files use UTF-8; their contents retain Unicode text.
 
-A hovered session starts on the first F9 export after connecting and appends one complete JSON object per line. This is **JSON Lines**, not one JSON array; each line can be parsed separately. Disconnecting ends the session.
+A hovered session starts on the first F9 export after connecting and appends one complete JSON object per line. The file is **JSON Lines**, not a single JSON array, so each line can be parsed on its own. Disconnecting ends the session.
 
 Successful exports report `Exported <n> slots to <file>` in local chat. Clicking that message opens the export folder. Failures produce a red local chat message and a diagnostic in the client log. Nothing is uploaded or published.
 
@@ -37,7 +37,7 @@ Chest/custom server menus, crafting, merchants, furnaces, and the player invento
 
 Automatic mode waits for **10 client ticks without slot/title changes** (about half a second at 20 TPS). It exports each new screen once after that quiet interval. A server replacing the container contents or title in-place is treated as a new page; player-inventory changes alone do not produce another export. Closing/reopening a screen allows another export. Automatic mode and the hovered-item session reset on disconnect, and automatic mode is never saved as enabled across launches.
 
-The quiet interval is a heuristic: a server can send another update later. Continuously animated menus might never settle. F8 is the immediate manual override.
+The quiet interval is a heuristic: a server can send another update later. Continuously animated menus might never settle. F8 exports at once, without waiting for the quiet interval.
 
 ## Configuration
 
