@@ -108,7 +108,6 @@ public final class ContainerExport {
         }
     }
 
-    /** A quiet interval is a heuristic, not a claim that the server has sent its final update. */
     public static void tick(Minecraft client) {
         if (client.player == null || client.getConnection() == null) {
             autoEnabled = false;
