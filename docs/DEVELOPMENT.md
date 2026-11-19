@@ -1,6 +1,6 @@
 # Development
 
-Initialized from ModernMinecraftModTemplate with `./init.sh --side=client ContainerExport`, using the `io.github.brainage04.multiloader-mod-conventions` plugin from MinecraftModConventions **2.4.20**. `mod_side=client` disables server GameTests.
+Initialized from ModernMinecraftModTemplate with `./init.sh --side=client ContainerExport`, using the `io.github.brainage04.multiloader-mod-conventions` plugin from MinecraftModConventions **3.1.0**. `mod_side=client` disables server GameTests.
 
 ```shell
 heavy status
