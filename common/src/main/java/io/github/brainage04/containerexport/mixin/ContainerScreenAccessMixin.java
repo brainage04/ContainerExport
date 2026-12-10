@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(AbstractContainerScreen.class)
-public interface ContainerScreenAccess {
+public interface ContainerScreenAccessMixin {
     @Accessor("hoveredSlot")
     Slot containerexport$hoveredSlot();
 

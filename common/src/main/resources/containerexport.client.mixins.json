@@ -3,8 +3,8 @@
 	"package": "io.github.brainage04.containerexport.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ContainerScreenAccess",
-		"MenuTypeAccess",
+		"ContainerScreenAccessMixin",
+		"MenuTypeAccessMixin",
 		"KeyboardHandlerMixin",
 		"MouseHandlerMixin",
 		"MinecraftMixin"

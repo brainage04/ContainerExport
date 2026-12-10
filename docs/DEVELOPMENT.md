@@ -1,13 +1,5 @@
 # Development
 
-Initialized from ModernMinecraftModTemplate with `./init.sh --side=client ContainerExport`, using the `io.github.brainage04.multiloader-mod-conventions` plugin from MinecraftModConventions **3.1.0**. `mod_side=client` disables server GameTests.
+This page covers only what differs from [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md).
 
-```shell
-heavy status
-heavy --quick --label containerexport-build -- ./gradlew --no-daemon build
-heavy --label containerexport-gametests -- env ALSOFT_DRIVERS=null LIBGL_ALWAYS_SOFTWARE=1 ./gradlew --no-daemon runAllGameTests
-```
-
-The convention's production client runner uses Xvfb. Headless runs need Xvfb and Mesa/OpenGL/windowing libraries, as documented by ModernMinecraftModTemplate. Recording is optional (`:fabric:recordClientGameTest`) and additionally requires ffmpeg and PipeWire tools.
-
-Build artifacts are collected under `build/libs/`: `containerexport-1.1.0.jar` (Fabric) and `containerexport-neoforge-1.1.0.jar` (NeoForge).
+`mod_side=client` in `gradle.properties` disables server GameTests. The headless GameTest run used for this mod sets `ALSOFT_DRIVERS=null` and `LIBGL_ALWAYS_SOFTWARE=1`.

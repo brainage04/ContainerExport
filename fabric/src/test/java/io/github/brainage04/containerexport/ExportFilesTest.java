@@ -1,6 +1,9 @@
 package io.github.brainage04.containerexport;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import java.nio.file.Files;
@@ -20,30 +23,37 @@ class ExportFilesTest {
 
     @Test
     void createsDistinctJsonExportsAndAppendsSessionLines() throws Exception {
-        ExportFiles files = new ExportFiles();
-        JsonObject data = new JsonObject();
+        final ExportFiles files = new ExportFiles();
+        final JsonObject data = new JsonObject();
         data.addProperty("name", "A < B");
         data.add("menuType", com.google.gson.JsonNull.INSTANCE);
-        Path first = files.container(directory, "Shop", data);
-        Path second = files.container(directory, "Shop", data);
+        final Path first = files.container(this.directory, "Shop", data);
+        final Path second = files.container(this.directory, "Shop", data);
         assertNotEquals(first, second);
         assertTrue(Files.readString(first).contains("A < B"));
-        assertTrue(com.google.gson.JsonParser.parseString(Files.readString(first))
-                .getAsJsonObject().get("menuType").isJsonNull());
-        Path session = files.hovered(directory, data);
-        assertEquals(session, files.hovered(directory, data));
+        assertTrue(
+                com.google.gson.JsonParser.parseString(Files.readString(first))
+                        .getAsJsonObject()
+                        .get("menuType")
+                        .isJsonNull());
+        final Path session = files.hovered(this.directory, data);
+        assertEquals(session, files.hovered(this.directory, data));
         assertEquals(2, Files.readAllLines(session).size());
-        assertTrue(com.google.gson.JsonParser.parseString(Files.readAllLines(session).getFirst())
-                .getAsJsonObject().get("menuType").isJsonNull());
+        assertTrue(
+                com.google.gson.JsonParser.parseString(Files.readAllLines(session).getFirst())
+                        .getAsJsonObject()
+                        .get("menuType")
+                        .isJsonNull());
         files.endSession();
-        assertNotEquals(session, files.hovered(directory, data));
+        assertNotEquals(session, files.hovered(this.directory, data));
     }
 
     @Test
     void reportsFilesystemFailureInsteadOfPretendingToExport() throws Exception {
-        Path blocked = directory.resolve("blocked");
+        final Path blocked = this.directory.resolve("blocked");
         Files.writeString(blocked, "not a directory");
-        assertThrows(java.io.IOException.class,
+        assertThrows(
+                java.io.IOException.class,
                 () -> new ExportFiles().container(blocked, "Shop", new JsonObject()));
     }
 }

@@ -13,10 +13,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
-    private void containerexport$button(long window, MouseButtonInfo button, int action, CallbackInfo ci) {
-        Minecraft client = Minecraft.getInstance();
-        if (window == client.getWindow().handle() && ContainerExport.handleMouse(
-                new MouseButtonEvent(client.mouseHandler.getScaledXPos(client.getWindow()),
-                        client.mouseHandler.getScaledYPos(client.getWindow()), button), action)) ci.cancel();
+    private void onButton$button(
+            final long window,
+            final MouseButtonInfo button,
+            final int action,
+            final CallbackInfo ci) {
+        final Minecraft client = Minecraft.getInstance();
+        if (window == client.getWindow().handle()
+                && ContainerExport.handleMouse(
+                        new MouseButtonEvent(
+                                client.mouseHandler.getScaledXPos(client.getWindow()),
+                                client.mouseHandler.getScaledYPos(client.getWindow()),
+                                button),
+                        action)) {
+            ci.cancel();
+        }
     }
 }

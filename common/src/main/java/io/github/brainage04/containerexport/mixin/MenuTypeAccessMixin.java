@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(AbstractContainerMenu.class)
-public interface MenuTypeAccess {
+public interface MenuTypeAccessMixin {
     @Accessor("menuType")
     MenuType<?> containerexport$type();
 }

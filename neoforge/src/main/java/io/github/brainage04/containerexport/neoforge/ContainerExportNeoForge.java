@@ -8,11 +8,11 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 @Mod(value = ContainerExport.MOD_ID, dist = Dist.CLIENT)
 public final class ContainerExportNeoForge {
-    public ContainerExportNeoForge(IEventBus modBus) {
+    public ContainerExportNeoForge(final IEventBus modBus) {
         modBus.addListener(ContainerExportNeoForge::registerKeys);
     }
 
-    private static void registerKeys(RegisterKeyMappingsEvent event) {
+    private static void registerKeys(final RegisterKeyMappingsEvent event) {
         event.register(ContainerExport.EXPORT);
         event.register(ContainerExport.HOVERED);
         event.register(ContainerExport.AUTO);
