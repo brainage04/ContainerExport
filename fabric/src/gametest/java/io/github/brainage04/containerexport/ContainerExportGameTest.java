@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -37,6 +38,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 @SuppressWarnings("UnstableApiUsage")
 public final class ContainerExportGameTest implements FabricClientGameTest {
+    private static final int SETTLED_PAGE_TICKS = 20;
+
     @Override
     public void runTest(final ClientGameTestContext context) {
         ClientGameTestServers.withDedicatedServer(
@@ -271,6 +274,7 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                     final Set<Path> sessionsBefore = files(directory, ".jsonl");
                     context.getInput().pressKey(InputConstants.KEY_F9);
                     final Path session = onlyNew(directory, ".jsonl", sessionsBefore);
+                    final Path restarted;
                     context.getInput().pressKey(InputConstants.KEY_F9);
                     try {
                         final List<String> lines = Files.readAllLines(session);
@@ -283,6 +287,18 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                                         .getAsString()
                                         .equals("minecraft:diamond"),
                                 "hovered item identity");
+                        Files.delete(session);
+                        context.getInput().pressKey(InputConstants.KEY_F9);
+                        restarted = onlyNew(directory, ".jsonl", sessionsBefore);
+                        check(
+                                json(restarted)
+                                        .getAsJsonObject("slot")
+                                        .get("itemId")
+                                        .getAsString()
+                                        .equals("minecraft:diamond"),
+                                "first hovered item after deleting the session");
+                        context.getInput().pressKey(InputConstants.KEY_F9);
+                        check(Files.readAllLines(restarted).size() == 2, "resumed session append");
                     } catch (IOException e) {
                         throw new AssertionError(e);
                     }
@@ -316,7 +332,7 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                                     == 6,
                             "auto export uses final content");
                     final Set<Path> settled = files(directory, ".json");
-                    context.waitTicks(20);
+                    context.waitTicks(SETTLED_PAGE_TICKS);
                     check(files(directory, ".json").equals(settled), "one export per settled page");
                     server.runOnServer(
                             minecraftServer -> {
@@ -347,8 +363,25 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                                             .getFirst()
                                             .closeContainer());
                     context.waitForScreen(null);
+                    context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+                    context.getInput().pressKey(InputConstants.KEY_F8);
+                    context.getInput().pressKey(InputConstants.KEY_F9);
+                    context.getInput().pressKey(InputConstants.KEY_F10);
+                    check(files(directory, ".json").equals(afterPages), "no pause menu export");
+                    check(
+                            onlyNew(directory, ".jsonl", sessionsBefore).equals(restarted),
+                            "no new session from the pause menu");
+                    try {
+                        check(Files.readAllLines(restarted).size() == 2, "no pause menu append");
+                    } catch (IOException e) {
+                        throw new AssertionError(e);
+                    }
                     context.runOnClient(
                             client -> client.gui.setScreen(new InventoryScreen(client.player)));
+                    context.waitTicks(SETTLED_PAGE_TICKS);
+                    check(
+                            files(directory, ".json").equals(afterPages),
+                            "F10 on the pause menu leaves auto-export off");
                     context.getInput().pressKey(InputConstants.KEY_F8);
                     final JsonObject inventory = json(onlyNew(directory, ".json", afterPages));
                     check(
