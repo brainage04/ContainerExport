@@ -44,7 +44,11 @@ public final class ExportFiles {
                             line);
         } else {
             Files.writeString(
-                    this.sessionFile, line, StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+                    this.sessionFile,
+                    line,
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
         }
         return this.sessionFile;
     }
