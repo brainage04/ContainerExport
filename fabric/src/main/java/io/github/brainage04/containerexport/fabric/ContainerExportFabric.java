@@ -7,8 +7,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 public final class ContainerExportFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        KeyMappingHelper.registerKeyMapping(ContainerExport.EXPORT);
-        KeyMappingHelper.registerKeyMapping(ContainerExport.HOVERED);
-        KeyMappingHelper.registerKeyMapping(ContainerExport.AUTO);
+        ContainerExport.KEYS.forEach(KeyMappingHelper::registerKeyMapping);
     }
 }

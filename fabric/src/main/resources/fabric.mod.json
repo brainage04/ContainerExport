@@ -7,6 +7,10 @@
 	"authors": [
 		"brainage04"
 	],
+	"contact": {
+		"homepage": "https://github.com/brainage04/ContainerExport",
+		"sources": "https://github.com/brainage04/ContainerExport"
+	},
 	"license": "MIT",
 	"icon": "assets/containerexport/icon.png",
 	"environment": "client",

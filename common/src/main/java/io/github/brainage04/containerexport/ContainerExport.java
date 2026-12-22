@@ -4,12 +4,11 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.brainage04.containerexport.mixin.ContainerScreenAccessMixin;
 import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -28,13 +27,16 @@ public final class ContainerExport {
     public static final KeyMapping EXPORT = key("container", InputConstants.KEY_F8);
     public static final KeyMapping HOVERED = key("hovered", InputConstants.KEY_F9);
     public static final KeyMapping AUTO = key("auto", InputConstants.KEY_F10);
+
+    /** In the order they win when a player binds two of them to the same key. */
+    public static final List<KeyMapping> KEYS = List.of(AUTO, EXPORT, HOVERED);
+
+    private static final int STABLE_TICKS_BEFORE_EXPORT = 10;
     private static final ExportFiles FILES = new ExportFiles();
     private static boolean autoEnabled;
     private static AbstractContainerScreen<?> trackedScreen;
     private static ItemStack[] previousSlots;
     private static Component previousTitle;
-    private static final int STABLE_TICKS_BEFORE_EXPORT = 10;
-
     private static int stableTicks;
     private static boolean exported;
 
@@ -45,37 +47,19 @@ public final class ContainerExport {
                 "key.containerexport." + name, InputConstants.Type.KEYBOARD, code, CATEGORY);
     }
 
-    public static boolean handleKey(final KeyEvent event, final int action) {
-        if (action == InputConstants.RELEASE) {
+    public static boolean handleInput(final InputConstants.Key pressed, final int action) {
+        if (action == InputConstants.RELEASE || !acceptsInput()) {
             return false;
         }
-        final boolean export = EXPORT.matches(event);
-        final boolean hovered = HOVERED.matches(event);
-        final boolean auto = AUTO.matches(event);
-        if (!export && !hovered && !auto) {
-            return false;
+        for (KeyMapping key : KEYS) {
+            if (key.matches(pressed)) {
+                if (action == InputConstants.PRESS) {
+                    perform(key);
+                }
+                return true; // Consume repeats too, without duplicate files or GUI actions.
+            }
         }
-        if (!acceptsInput()) {
-            return false;
-        }
-        if (action == InputConstants.PRESS) {
-            perform(export, hovered, auto);
-        }
-        return true; // Consume repeats as well, without generating duplicate files or GUI actions.
-    }
-
-    public static boolean handleMouse(final MouseButtonEvent event, final int action) {
-        if (action != InputConstants.PRESS || !acceptsInput()) {
-            return false;
-        }
-        final boolean export = EXPORT.matchesMouse(event);
-        final boolean hovered = HOVERED.matchesMouse(event);
-        final boolean auto = AUTO.matchesMouse(event);
-        if (!export && !hovered && !auto) {
-            return false;
-        }
-        perform(export, hovered, auto);
-        return true;
+        return false;
     }
 
     private static boolean acceptsInput() {
@@ -86,9 +70,9 @@ public final class ContainerExport {
                         || client.gui.screen() instanceof AbstractContainerScreen<?>);
     }
 
-    private static void perform(final boolean export, final boolean hovered, final boolean auto) {
+    private static void perform(final KeyMapping key) {
         final Minecraft client = Minecraft.getInstance();
-        if (auto) {
+        if (key == AUTO) {
             autoEnabled = !autoEnabled;
             resetScreen();
             feedback(
@@ -96,9 +80,9 @@ public final class ContainerExport {
                             "ContainerExport auto-export "
                                     + (autoEnabled ? "enabled" : "disabled")));
         } else if (client.gui.screen() instanceof AbstractContainerScreen<?> screen) {
-            if (export) {
+            if (key == EXPORT) {
                 exportContainer(client, screen);
-            } else if (hovered) {
+            } else {
                 exportHovered(client, screen);
             }
         } else {

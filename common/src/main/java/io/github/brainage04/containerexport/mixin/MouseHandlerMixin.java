@@ -1,9 +1,9 @@
 package io.github.brainage04.containerexport.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.brainage04.containerexport.ContainerExport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,14 +18,9 @@ public abstract class MouseHandlerMixin {
             final MouseButtonInfo button,
             final int action,
             final CallbackInfo ci) {
-        final Minecraft client = Minecraft.getInstance();
-        if (window == client.getWindow().handle()
-                && ContainerExport.handleMouse(
-                        new MouseButtonEvent(
-                                client.mouseHandler.getScaledXPos(client.getWindow()),
-                                client.mouseHandler.getScaledYPos(client.getWindow()),
-                                button),
-                        action)) {
+        if (window == Minecraft.getInstance().getWindow().handle()
+                && ContainerExport.handleInput(
+                        InputConstants.Type.MOUSE.getOrCreate(button.button()), action)) {
             ci.cancel();
         }
     }

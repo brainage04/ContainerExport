@@ -1,6 +1,7 @@
 modLoader="javafml"
 loaderVersion="[11,)"
 license="MIT"
+issueTrackerURL="https://github.com/brainage04/ContainerExport/issues"
 
 [[mods]]
 modId="containerexport"
@@ -9,7 +10,7 @@ displayName="ContainerExport"
 authors="brainage04"
 description='''Exports the contents of open containers and hovered items as JSON'''
 iconFile="assets/containerexport/icon.png"
-logoFile="assets/containerexport/icon.png"
+displayURL="https://github.com/brainage04/ContainerExport"
 
 [[mixins]]
 config="containerexport.client.mixins.json"

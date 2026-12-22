@@ -13,8 +13,6 @@ public final class ContainerExportNeoForge {
     }
 
     private static void registerKeys(final RegisterKeyMappingsEvent event) {
-        event.register(ContainerExport.EXPORT);
-        event.register(ContainerExport.HOVERED);
-        event.register(ContainerExport.AUTO);
+        ContainerExport.KEYS.forEach(event::register);
     }
 }

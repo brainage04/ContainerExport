@@ -1,5 +1,6 @@
 package io.github.brainage04.containerexport.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.brainage04.containerexport.ContainerExport;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,7 @@ public abstract class KeyboardHandlerMixin {
     private void keyPress$key(
             final long window, final int action, final KeyEvent event, final CallbackInfo ci) {
         if (window == Minecraft.getInstance().getWindow().handle()
-                && ContainerExport.handleKey(event, action)) {
+                && ContainerExport.handleInput(InputConstants.getKey(event), action)) {
             ci.cancel();
         }
     }

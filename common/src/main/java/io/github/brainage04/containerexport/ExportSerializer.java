@@ -82,11 +82,7 @@ public final class ExportSerializer {
         }
         result.addProperty("containerSize", menu.slots.size() - playerSlots);
         result.addProperty("playerInventorySize", playerSlots);
-        result.add(
-                "rows",
-                menu instanceof ChestMenu chest
-                        ? new com.google.gson.JsonPrimitive(chest.getRowCount())
-                        : JsonNull.INSTANCE);
+        result.addProperty("rows", menu instanceof ChestMenu chest ? chest.getRowCount() : null);
         return result;
     }
 
@@ -102,13 +98,12 @@ public final class ExportSerializer {
         result.addProperty("active", slot.isActive());
         final ItemStack stack = slot.getItem();
         result.addProperty("empty", stack.isEmpty());
-        result.add(
+        result.addProperty(
                 "itemId",
                 stack.isEmpty()
-                        ? JsonNull.INSTANCE
-                        : new com.google.gson.JsonPrimitive(
-                                BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
-        result.addProperty("count", stack.isEmpty() ? 0 : stack.getCount());
+                        ? null
+                        : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+        result.addProperty("count", stack.getCount());
         result.add("stack", this.encode(ItemStack.OPTIONAL_CODEC, stack));
         result.add(
                 "componentPatch",
