@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
 import io.github.brainage04.containerexport.mixin.ContainerScreenAccessMixin;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
+import io.github.brainage04.minecraftmodconventions.GameTestRecorderEnvironment;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,6 +44,10 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(final ClientGameTestContext context) {
+        if (GameTestRecorderEnvironment.isFilm()) {
+            ContainerExportShowcase.film(context);
+            return;
+        }
         ClientGameTestServers.withDedicatedServer(
                 context,
                 "ContainerExport GameTest",
