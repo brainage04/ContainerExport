@@ -6,7 +6,8 @@
 		"ContainerScreenAccessMixin",
 		"MenuTypeAccessMixin",
 		"KeyboardHandlerMixin",
-		"MouseHandlerMixin"
+		"MouseHandlerMixin",
+		"MinecraftMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
