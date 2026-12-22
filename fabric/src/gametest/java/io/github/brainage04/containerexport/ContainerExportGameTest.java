@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 @SuppressWarnings("UnstableApiUsage")
 public final class ContainerExportGameTest implements FabricClientGameTest {
     private static final int SETTLED_PAGE_TICKS = 20;
+    private static final int SIDE_MOUSE_BUTTON = 4;
 
     @Override
     public void runTest(final ClientGameTestContext context) {
@@ -391,14 +392,15 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                             inventory.get("size").getAsInt() == 46,
                             "player inventory screen exported");
                     // Rebinding must affect the input path, not just the Controls display.
-                    context.runOnClient(
-                            client ->
-                                    ContainerExport.EXPORT.setKey(
-                                            InputConstants.Type.KEYBOARD.getOrCreate(
-                                                    InputConstants.KEY_F7)));
-                    final Set<Path> reboundBefore = files(directory, ".json");
-                    context.getInput().pressKey(InputConstants.KEY_F7);
-                    onlyNew(directory, ".json", reboundBefore);
+                    for (InputConstants.Key key :
+                            List.of(
+                                    InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F7),
+                                    InputConstants.Type.MOUSE.getOrCreate(SIDE_MOUSE_BUTTON))) {
+                        context.runOnClient(client -> ContainerExport.EXPORT.setKey(key));
+                        final Set<Path> reboundBefore = files(directory, ".json");
+                        context.getInput().pressKey(key);
+                        onlyNew(directory, ".json", reboundBefore);
+                    }
                     context.runOnClient(
                             client ->
                                     ContainerExport.EXPORT.setKey(
