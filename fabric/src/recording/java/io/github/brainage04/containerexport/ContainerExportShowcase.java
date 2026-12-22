@@ -28,7 +28,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerCon
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -36,7 +39,9 @@ import net.minecraft.client.gui.screens.options.controls.KeyBindsList;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +50,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
@@ -76,8 +82,11 @@ public final class ContainerExportShowcase {
     private static final int SLOT_CENTRE = 8;
     private static final int[] WARES = {10, 11, 12, 13, 14, 15, 16};
     private static final int NEXT_PAGE = 26;
+    private static final double SHOP_REACH = 8.0D;
     private static final int SIDE_MOUSE_BUTTON = 4;
     private static final int ROW_HEIGHT = 20;
+    private static final int LINK_INSET_X = 60;
+    private static final int LINK_INSET_Y = 4;
 
     private static final int LOAD_TIMEOUT_TICKS = 2400;
     private static final int SETTLED_TICKS = 15;
@@ -167,6 +176,21 @@ public final class ContainerExportShowcase {
                     this.showMenuFile(this.newest(none));
                     this.rest(50);
                 });
+        ClientGameTestRecorder.clearTable();
+        this.stage(
+                "menu.folder",
+                "Click the message to open the folder",
+                "Each export is a new file named after its menu",
+                () -> {
+                    this.rest(CAPTION_TICKS);
+                    this.context.getInput().pressKey(options -> options.keyChat);
+                    this.context.waitForScreen(ChatScreen.class);
+                    ClientGameTestMouse.glideTo(
+                            this.context,
+                            this.context.computeOnClient(ContainerExportShowcase::folderLink));
+                    this.rest(30);
+                    this.leave();
+                });
         this.clear();
 
         final Set<Path> menus = this.exports();
@@ -187,6 +211,20 @@ public final class ContainerExportShowcase {
         this.clear();
 
         final Set<Path> before = this.exports();
+        this.stage(
+                "auto.off",
+                "Look through a shop's pages",
+                "With auto-export off, nothing is saved",
+                () -> {
+                    this.visitShop();
+                    this.rest(6);
+                    this.click(NEXT_PAGE);
+                    this.rest(16);
+                    this.leave();
+                    if (!this.exports().equals(before)) {
+                        throw new AssertionError("A menu was exported with auto-export off");
+                    }
+                });
         this.stage(
                 "auto.export",
                 "F10 exports every menu by itself",
@@ -262,7 +300,6 @@ public final class ContainerExportShowcase {
         ClientGameTestStages.endStage(this.context, id);
     }
 
-    /** The picture may stand still while the viewer reads it. */
     private void rest(final int ticks) {
         ClientGameTestStages.hold(this.context, ticks);
     }
@@ -274,6 +311,16 @@ public final class ContainerExportShowcase {
 
     private void visitShop() {
         this.rest(CAPTION_TICKS);
+        ClientGameTestPlayerActions.requireLookingAtEntity(
+                this.context,
+                this.context.computeOnClient(
+                        client ->
+                                client.level
+                                        .getEntitiesOfClass(
+                                                Villager.class,
+                                                client.player.getBoundingBox().inflate(SHOP_REACH))
+                                        .getFirst()
+                                        .getId()));
         ClientGameTestPlayerActions.click(this.context, options -> options.keyUse);
         this.context.waitForScreen(ContainerScreen.class);
         this.context.waitFor(
@@ -283,6 +330,30 @@ public final class ContainerExportShowcase {
     private void leave() {
         this.press(InputConstants.KEY_ESCAPE);
         this.context.waitForScreen(null);
+    }
+
+    private static Vec2 folderLink(final Minecraft client) {
+        final int width = client.getWindow().getGuiScaledWidth();
+        final int height = client.getWindow().getGuiScaledHeight();
+        for (int y = height - 1; y > 0; y--) {
+            for (int x = 0; x < width; x++) {
+                final ActiveTextCollector.ClickableStyleFinder finder =
+                        new ActiveTextCollector.ClickableStyleFinder(client.font, x, y);
+                client.gui
+                        .hud
+                        .getChat()
+                        .captureClickableText(
+                                finder,
+                                height,
+                                client.gui.hud.getGuiTicks(),
+                                ChatComponent.DisplayMode.FOREGROUND);
+                final Style style = finder.result();
+                if (style != null && style.getClickEvent() instanceof ClickEvent.OpenFile) {
+                    return new Vec2(x + LINK_INSET_X, y - LINK_INSET_Y);
+                }
+            }
+        }
+        throw new AssertionError("The chat shows no folder link");
     }
 
     private void clear() {
