@@ -23,3 +23,5 @@ python3 docs/icon/provenance/render.py <path to the 26.3 client JAR>
 
 - `fabric/src/main/resources/fabric.mod.json`: `"icon": "assets/containerexport/icon.png"`
 - `neoforge/src/main/resources/META-INF/neoforge.mods.toml`: `iconFile="assets/containerexport/icon.png"`
+
+The GameTest mod (`fabric/src/gametest/resources/fabric.mod.json`) is a separate test-only mod and gets no icon.
