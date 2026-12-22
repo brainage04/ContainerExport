@@ -9,6 +9,7 @@ displayName="ContainerExport"
 authors="brainage04"
 description='''Exports the contents of open containers and hovered items as JSON'''
 iconFile="assets/containerexport/icon.png"
+logoFile="assets/containerexport/icon.png"
 
 [[mixins]]
 config="containerexport.client.mixins.json"

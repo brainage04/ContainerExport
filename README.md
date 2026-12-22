@@ -39,3 +39,4 @@ Exports hold received slot data and textual tooltips, not screenshots, rendered 
 - [CurseForge publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/CURSEFORGE.md)
 - [Export format](docs/FORMAT.md) - JSON fields and an example export
 - [Development](docs/DEVELOPMENT.md) - what the client-only side changes in the build
+- [Icon](docs/icon/README.md) - artwork source and credits
