@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${mod_version}",
 	"name": "${mod_name}",
-	"description": "Read-only JSON exports of container menus and hovered items.",
+	"description": "Exports the contents of open containers and hovered items as JSON",
 	"authors": [
 		"brainage04"
 	],
@@ -19,7 +19,7 @@
 		"containerexport.client.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=${loader_version}",
+		"fabricloader": ">=0.19.5",
 		"minecraft": "~${minecraft_version}",
 		"java": ">=${java_version}",
 		"fabric-api": "*"

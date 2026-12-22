@@ -7,7 +7,7 @@ modId="containerexport"
 version="${version}"
 displayName="ContainerExport"
 authors="brainage04"
-description='''Read-only JSON exports of container menus and hovered items.'''
+description='''Exports the contents of open containers and hovered items as JSON'''
 iconFile="assets/containerexport/icon.png"
 
 [[mixins]]
@@ -16,7 +16,7 @@ config="containerexport.client.mixins.json"
 [[dependencies.containerexport]]
 modId="neoforge"
 type="required"
-versionRange="[${neoforge_version},)"
+versionRange="[26.3.0.99,)"
 ordering="NONE"
 side="CLIENT"
 
