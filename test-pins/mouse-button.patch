@@ -1,0 +1,13 @@
+diff --git a/common/src/main/java/io/github/brainage04/containerexport/mixin/MouseHandlerMixin.java b/common/src/main/java/io/github/brainage04/containerexport/mixin/MouseHandlerMixin.java
+index 46cb23e..e4d57b7 100644
+--- a/common/src/main/java/io/github/brainage04/containerexport/mixin/MouseHandlerMixin.java
++++ b/common/src/main/java/io/github/brainage04/containerexport/mixin/MouseHandlerMixin.java
+@@ -20,7 +20,7 @@ public abstract class MouseHandlerMixin {
+             final CallbackInfo ci) {
+         if (window == Minecraft.getInstance().getWindow().handle()
+                 && ContainerExport.handleInput(
+-                        InputConstants.Type.MOUSE.getOrCreate(button.button()), action)) {
++                        InputConstants.Type.KEYBOARD.getOrCreate(button.button()), action)) {
+             ci.cancel();
+         }
+     }
