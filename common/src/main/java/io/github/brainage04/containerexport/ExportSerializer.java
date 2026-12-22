@@ -100,9 +100,7 @@ public final class ExportSerializer {
         result.addProperty("empty", stack.isEmpty());
         result.addProperty(
                 "itemId",
-                stack.isEmpty()
-                        ? null
-                        : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                stack.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
         result.addProperty("count", stack.getCount());
         result.add("stack", this.encode(ItemStack.OPTIONAL_CODEC, stack));
         result.add(
