@@ -84,6 +84,7 @@ public final class ContainerExportShowcase {
     private static final int NEXT_PAGE = 26;
     private static final double SHOP_REACH = 8.0D;
     private static final int SIDE_MOUSE_BUTTON = 4;
+    private static final int JOINED_TICKS = 100;
     private static final int ROW_HEIGHT = 20;
     private static final int LINK_INSET_X = 60;
     private static final int LINK_INSET_Y = 4;
@@ -145,7 +146,8 @@ public final class ContainerExportShowcase {
                     inventory.setItem(2, new ItemStack(Items.BREAD, 12));
                     inventory.setItem(9, new ItemStack(Items.EMERALD, 24));
                 });
-        this.context.waitTicks(SETTLED_TICKS);
+        // The server is slow for a moment after the join, which the TPS line would show.
+        this.context.waitTicks(JOINED_TICKS);
 
         this.stage(
                 "menu.vanilla",
