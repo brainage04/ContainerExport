@@ -105,6 +105,7 @@ public final class ContainerExportShowcase {
 
     private static final int EXPORT_TICKS = 24;
     private static final int LOOK_TICKS = 16;
+    private static final Vec3 FAR_BESIDE_SHOPKEEPER = SHOPKEEPER_FACE.add(-2.0D, -0.3D, 0.0D);
     private static final Vec3 BESIDE_SHOPKEEPER = SHOPKEEPER_FACE.add(-0.8D, -0.3D, 0.0D);
 
     private final ClientGameTestContext context;
@@ -147,9 +148,9 @@ public final class ContainerExportShowcase {
                     client.options.broadcastOptions();
                 });
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
-        // Chunks are first drawn when the camera turns to them, so it makes the film's one turn
+        // A chunk is first drawn when the camera turns to it, so it turns past the film's view here.
         // here too.
-        ClientGameTestPlayerActions.lookAt(this.context, BESIDE_SHOPKEEPER);
+        ClientGameTestPlayerActions.lookAt(this.context, FAR_BESIDE_SHOPKEEPER);
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
         ClientGameTestPlayerActions.lookAt(this.context, SHOPKEEPER_FACE);
         this.server.runOnServer(
