@@ -140,7 +140,8 @@ public final class ContainerExportShowcase {
                     client.options.broadcastOptions();
                 });
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
-        // A chunk is first drawn when the camera turns to it, so it turns past the film's view here.
+        // A chunk is first drawn when the camera turns to it, so it turns past the film's view
+        // here.
         ClientGameTestPlayerActions.lookAt(this.context, FAR_BESIDE_SHOPKEEPER);
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
         ClientGameTestPlayerActions.lookAt(this.context, SHOPKEEPER_FACE);

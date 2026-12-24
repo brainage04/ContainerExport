@@ -44,8 +44,7 @@ public final class ContainerExportGallery implements FabricClientGameTest {
 
     private static void takePictures(final NaturalGallery gallery) {
         final ClientGameTestContext context = gallery.context();
-        final ContainerExportShowcase shop =
-                new ContainerExportShowcase(context, gallery.server());
+        final ContainerExportShowcase shop = new ContainerExportShowcase(context, gallery.server());
         if (gallery.wants("01-export-any-menu")) {
             arriveAtShop(gallery, PLAINS);
             shop.visitShop();
