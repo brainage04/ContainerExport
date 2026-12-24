@@ -16,13 +16,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -119,6 +122,7 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                                             client.gameDirectory
                                                     .toPath()
                                                     .resolve("container-exports"));
+                    checkKeyNames(context);
                     final Set<Path> before = files(directory, ".json");
                     context.getInput().pressKey(InputConstants.KEY_F8);
                     final Path exported = onlyNew(directory, ".json", before);
@@ -448,6 +452,22 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
             return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         } catch (IOException e) {
             throw new AssertionError(e);
+        }
+    }
+
+    private static void checkKeyNames(final ClientGameTestContext context) {
+        for (final String name :
+                context.computeOnClient(
+                        client ->
+                                Stream.of(client.options.keyMappings)
+                                        .map(KeyMapping::getName)
+                                        .filter(key -> key.startsWith("key.containerexport."))
+                                        .map(I18n::get)
+                                        .toList())) {
+            check(
+                    Stream.of(name.split("[ -]"))
+                            .allMatch(word -> Character.isUpperCase(word.charAt(0))),
+                    "the game writes the names of keys with capitals: " + name);
         }
     }
 
