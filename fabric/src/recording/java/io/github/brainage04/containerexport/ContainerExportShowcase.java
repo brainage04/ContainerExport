@@ -12,6 +12,7 @@ import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestStages;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestWaits;
+import io.github.brainage04.minecraftmodconventions.FilmMeasurements;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -21,6 +22,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -71,6 +74,7 @@ import net.minecraft.world.phys.Vec3;
  */
 @SuppressWarnings("UnstableApiUsage") // Fabric's GameTest API is marked unstable
 public final class ContainerExportShowcase {
+    private static final Pattern KEY_NAME = Pattern.compile("F\\d+");
     private static final int GROUND = -60;
     private static final Vec3 STAND = new Vec3(0.5D, GROUND, 0.5D);
     private static final Vec3 SHOPKEEPER = new Vec3(0.5D, GROUND, 3.0D);
@@ -297,7 +301,13 @@ public final class ContainerExportShowcase {
     private void stage(
             final String id, final String title, final String subtitle, final Runnable action) {
         ClientGameTestStages.markStage(id);
-        ClientGameTestRecorder.showStep(this.context, id, title, subtitle);
+        final Matcher key = KEY_NAME.matcher(title + " " + subtitle);
+        if (key.find()) {
+            FilmMeasurements.showNamedStep(
+                    this.context, id, title, subtitle, "", key.group(), "The key's name");
+        } else {
+            ClientGameTestRecorder.showStep(this.context, id, title, subtitle);
+        }
         action.run();
         ClientGameTestStages.endStage(this.context, id);
     }

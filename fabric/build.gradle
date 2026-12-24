@@ -1,0 +1,4 @@
+clientGameTestRecorder {
+    // Only the date in a file name comes from the clock.
+    realPace = false
+}
