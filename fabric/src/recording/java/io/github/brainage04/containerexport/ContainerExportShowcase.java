@@ -84,7 +84,7 @@ public final class ContainerExportShowcase {
     private static final int MENU_ROWS = 3;
     private static final int MENU_WIDTH = 176;
     private static final int SLOT_CENTRE = 8;
-    private static final int[] WARES = {10, 11, 12, 13, 14, 15, 16};
+    static final int[] WARES = {10, 11, 12, 13, 14, 15, 16};
     private static final int NEXT_PAGE = 26;
     private static final double SHOP_REACH = 8.0D;
     private static final int SIDE_MOUSE_BUTTON = 4;
@@ -111,7 +111,7 @@ public final class ContainerExportShowcase {
     private final ClientGameTestContext context;
     private final TestDedicatedServerContext server;
 
-    private ContainerExportShowcase(
+    ContainerExportShowcase(
             final ClientGameTestContext context, final TestDedicatedServerContext server) {
         this.context = context;
         this.server = server;
@@ -120,16 +120,7 @@ public final class ContainerExportShowcase {
     public static void film(final ClientGameTestContext context) {
         final Properties properties = ClientGameTestServers.flatServerProperties();
         properties.setProperty("view-distance", Integer.toString(VIEW_CHUNKS));
-        UseEntityCallback.EVENT.register(
-                (player, level, hand, entity, hit) -> {
-                    if (entity.getType() != EntityTypes.VILLAGER) {
-                        return InteractionResult.PASS;
-                    }
-                    if (player instanceof final ServerPlayer customer) {
-                        openShop(customer);
-                    }
-                    return InteractionResult.SUCCESS;
-                });
+        registerShop();
         ClientGameTestServers.withDedicatedServer(
                 context,
                 properties,
@@ -149,7 +140,6 @@ public final class ContainerExportShowcase {
                 });
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
         // A chunk is first drawn when the camera turns to it, so it turns past the film's view here.
-        // here too.
         ClientGameTestPlayerActions.lookAt(this.context, FAR_BESIDE_SHOPKEEPER);
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
         ClientGameTestPlayerActions.lookAt(this.context, SHOPKEEPER_FACE);
@@ -322,12 +312,12 @@ public final class ContainerExportShowcase {
         ClientGameTestStages.hold(this.context, ticks);
     }
 
-    private void press(final int key) {
+    void press(final int key) {
         this.context.getInput().holdKeyFor(key, ClientGameTestPlayerActions.VISIBLE_PRESS_TICKS);
         this.context.waitTicks(ClientGameTestPlayerActions.RELEASED_GAP_TICKS);
     }
 
-    private void visitShop() {
+    void visitShop() {
         ClientGameTestPlayerActions.requireLookingAtEntity(
                 this.context,
                 this.context.computeOnClient(
@@ -356,12 +346,12 @@ public final class ContainerExportShowcase {
         ClientGameTestPlayerActions.turnTowards(this.context, SHOPKEEPER_FACE, LOOK_TICKS);
     }
 
-    private void leave() {
+    void leave() {
         this.press(InputConstants.KEY_ESCAPE);
         this.context.waitForScreen(null);
     }
 
-    private static Vec2 folderLink(final Minecraft client) {
+    static Vec2 folderLink(final Minecraft client) {
         final int width = client.getWindow().getGuiScaledWidth();
         final int height = client.getWindow().getGuiScaledHeight();
         for (int y = height - 1; y > 0; y--) {
@@ -390,7 +380,7 @@ public final class ContainerExportShowcase {
         ClientGameTestCommands.clearChat(this.context);
     }
 
-    private void pointAt(final int slot) {
+    void pointAt(final int slot) {
         ClientGameTestMouse.glideTo(this.context, this.slotCentre(slot));
         this.rest(6);
     }
@@ -414,7 +404,7 @@ public final class ContainerExportShowcase {
     }
 
     /** Opens the key binds with the mod's keys in view, off camera. */
-    private void openKeyBinds() {
+    void openKeyBinds() {
         this.context.setScreen(
                 () -> {
                     final Minecraft client = Minecraft.getInstance();
@@ -554,6 +544,19 @@ public final class ContainerExportShowcase {
             this.context.waitTick();
         }
         throw new AssertionError("Expected " + count + " exports, found " + this.added(before));
+    }
+
+    static void registerShop() {
+        UseEntityCallback.EVENT.register(
+                (player, level, hand, entity, hit) -> {
+                    if (entity.getType() != EntityTypes.VILLAGER) {
+                        return InteractionResult.PASS;
+                    }
+                    if (player instanceof final ServerPlayer customer) {
+                        openShop(customer);
+                    }
+                    return InteractionResult.SUCCESS;
+                });
     }
 
     private static void openShop(final ServerPlayer customer) {
