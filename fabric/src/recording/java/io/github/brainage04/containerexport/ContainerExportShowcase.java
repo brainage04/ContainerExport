@@ -94,7 +94,7 @@ public final class ContainerExportShowcase {
     private static final int LINK_INSET_Y = 4;
 
     private static final int LOAD_TIMEOUT_TICKS = 2400;
-    private static final int SETTLED_TICKS = 15;
+    private static final int SETTLED_TICKS = 40;
     private static final int TIMEOUT_TICKS = 200;
 
     /**
