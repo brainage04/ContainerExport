@@ -8,7 +8,7 @@ ContainerExport is a client-only Fabric and NeoForge mod for Minecraft 26.3 that
 - **Hovered session**: appends the single hovered item to a JSON Lines file, one complete JSON object per line, which starts on the first export after connecting and ends when you disconnect
 - **Automatic exports**: exports each new screen once its slots and title have not changed for 10 client ticks, and treats a server replacing the contents or title in place as a new page
 - **Safe file names**: titles keep only ASCII letters, digits, dots, underscores and hyphens, are capped at 80 characters and fall back to `untitled`, and a numerical suffix prevents overwriting exports taken within the same second
-- **Chat feedback**: a successful export reports `Exported <n> slots to <file>` in local chat and clicking it opens the export folder, and a failure produces a red local chat message and a diagnostic in the client log
+- **Chat feedback**: a successful export reports `[ContainerExport] Exported <n> slots to <file>` in local chat and clicking it opens the export folder, and a failure produces a red local chat message and a diagnostic in the client log
 - **Local only**: the mod sends no network packets, clicks no menu entries and uploads nothing, and it only reads client state and writes local files
 
 ## Requirements

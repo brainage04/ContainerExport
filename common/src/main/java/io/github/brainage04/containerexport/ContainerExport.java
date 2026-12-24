@@ -75,10 +75,7 @@ public final class ContainerExport {
         if (key == AUTO) {
             autoEnabled = !autoEnabled;
             resetScreen();
-            feedback(
-                    Component.literal(
-                            "ContainerExport auto-export "
-                                    + (autoEnabled ? "enabled" : "disabled")));
+            feedback(Component.literal("Auto-export " + (autoEnabled ? "enabled" : "disabled")));
         } else if (client.gui.screen() instanceof AbstractContainerScreen<?> screen) {
             if (key == EXPORT) {
                 exportContainer(client, screen);
@@ -176,7 +173,11 @@ public final class ContainerExport {
 
     private static void success(final int slots, final Path file) {
         feedback(
-                Component.literal("Exported " + slots + " slots to " + file.getFileName())
+                Component.literal(
+                                "Exported "
+                                        + slots
+                                        + (slots == 1 ? " slot to " : " slots to ")
+                                        + file.getFileName())
                         .withStyle(
                                 style ->
                                         style.withColor(ChatFormatting.GREEN)
@@ -195,10 +196,19 @@ public final class ContainerExport {
     }
 
     private static void error(final String message) {
-        feedback(Component.literal("ContainerExport: " + message).withStyle(ChatFormatting.RED));
+        feedback(Component.literal(message).withStyle(ChatFormatting.RED));
     }
 
     private static void feedback(final Component message) {
-        Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(message);
+        Minecraft.getInstance()
+                .gui
+                .hud
+                .getChat()
+                .addClientSystemMessage(
+                        Component.empty()
+                                .append(
+                                        Component.literal("[" + MOD_NAME + "] ")
+                                                .withStyle(ChatFormatting.GRAY))
+                                .append(message));
     }
 }
