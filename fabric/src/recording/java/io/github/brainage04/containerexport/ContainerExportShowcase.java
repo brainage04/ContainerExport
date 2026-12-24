@@ -147,9 +147,10 @@ public final class ContainerExportShowcase {
                     client.options.broadcastOptions();
                 });
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
-        // Chunks are first drawn when the camera turns to them, so it makes the film's one turn here too.
+        // Chunks are first drawn when the camera turns to them, so it makes the film's one turn
+        // here too.
         ClientGameTestPlayerActions.lookAt(this.context, BESIDE_SHOPKEEPER);
-        this.context.waitTicks(SETTLED_TICKS);
+        ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
         ClientGameTestPlayerActions.lookAt(this.context, SHOPKEEPER_FACE);
         this.server.runOnServer(
                 minecraftServer -> {
@@ -345,6 +346,10 @@ public final class ContainerExportShowcase {
 
     /** Keeps the picture moving while the viewer reads the table. */
     private void lookAround() {
+        ClientGameTestStages.allowClosingTurn(
+                this.context,
+                "the table of the exported file",
+                "A still picture would end before anybody has read the table");
         ClientGameTestPlayerActions.turnTowards(this.context, BESIDE_SHOPKEEPER, LOOK_TICKS);
         this.rest(6);
         ClientGameTestPlayerActions.turnTowards(this.context, SHOPKEEPER_FACE, LOOK_TICKS);
