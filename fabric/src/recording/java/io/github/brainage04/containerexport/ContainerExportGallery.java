@@ -22,15 +22,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Takes the three store pictures of ContainerExport, each in another place. */
+/** Takes the two store pictures of ContainerExport, each in another place. */
 @SuppressWarnings("UnstableApiUsage") // Fabric marks its client GameTest API experimental
 public final class ContainerExportGallery implements FabricClientGameTest {
     // The places are picked for the clearing-frozen-peak-ring world in gallery-worlds.json.
     private static final GalleryView PLAINS = new GalleryView(104.5D, 93.0D, 0.5D, -16.0F, 12.0F);
     private static final GalleryView MEADOW =
             new GalleryView(-1903.5D, 94.0D, 1704.5D, 96.4F, 12.0F);
-    private static final GalleryView HILLTOP =
-            new GalleryView(-10.5D, 120.0D, -290.5D, 131.6F, 12.0F);
 
     private static final double SHOPKEEPER_DISTANCE = 2.5D;
     private static final double FACE_HEIGHT = 1.55D;
@@ -70,12 +68,6 @@ public final class ContainerExportGallery implements FabricClientGameTest {
             context.waitTicks(HOVER_TICKS);
             gallery.capture("02-open-the-file-from-the-chat");
             shop.leave();
-        }
-        if (gallery.wants("03-your-own-keys")) {
-            gallery.arrive(HILLTOP, kit(), _ -> {});
-            shop.openKeyBinds();
-            gallery.capture("03-your-own-keys");
-            context.setScreen(() -> null);
         }
     }
 

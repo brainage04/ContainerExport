@@ -13,6 +13,7 @@ import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestStages;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestWaits;
 import io.github.brainage04.minecraftmodconventions.FilmMeasurements;
+import io.github.brainage04.minecraftmodconventions.PerformanceOverlayPlacement;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -94,7 +95,7 @@ public final class ContainerExportShowcase {
     private static final int LINK_INSET_Y = 4;
 
     private static final int LOAD_TIMEOUT_TICKS = 2400;
-    private static final int SETTLED_TICKS = 15;
+    private static final int SETTLED_TICKS = 40;
     private static final int TIMEOUT_TICKS = 200;
 
     /**
@@ -103,7 +104,7 @@ public final class ContainerExportShowcase {
      */
     private static final int MENU_OPEN_TICKS = 3;
 
-    private static final int EXPORT_TICKS = 24;
+    private static final int EXPORT_TICKS = 32;
     private static final int LOOK_TICKS = 16;
     private static final Vec3 FAR_BESIDE_SHOPKEEPER = SHOPKEEPER_FACE.add(-2.0D, -0.3D, 0.0D);
     private static final Vec3 BESIDE_SHOPKEEPER = SHOPKEEPER_FACE.add(-0.8D, -0.3D, 0.0D);
@@ -236,7 +237,7 @@ public final class ContainerExportShowcase {
         this.stage(
                 "auto.export",
                 "F10 exports every menu by itself",
-                "Also when the server changes the page of an open menu",
+                "Also each page of a server's menu",
                 () -> {
                     this.press(InputConstants.KEY_F10);
                     ClientGameTestCommands.awaitChat(this.context, "Auto-export enabled");
@@ -268,6 +269,9 @@ public final class ContainerExportShowcase {
         this.clear();
 
         this.openKeyBinds();
+        // The list of keys fills the screen, and the panel would cover their names.
+        ClientGameTestRecorder.placePerformanceOverlay(
+                this.context, PerformanceOverlayPlacement.HIDDEN);
         this.stage(
                 "keys.rebind",
                 "Change any of the keys",
@@ -279,6 +283,8 @@ public final class ContainerExportShowcase {
                     ClientGameTestPlayerActions.clickMouse(this.context, SIDE_MOUSE_BUTTON);
                 });
         this.context.setScreen(() -> null);
+        ClientGameTestRecorder.placePerformanceOverlay(
+                this.context, PerformanceOverlayPlacement.TOP_LEFT);
         final Set<Path> beforeMouse = this.exports();
         this.stage(
                 "keys.mouse",
@@ -351,11 +357,12 @@ public final class ContainerExportShowcase {
         this.context.waitForScreen(null);
     }
 
+    /** The end of the link, because its tooltip opens to the right and would cover the message. */
     static Vec2 folderLink(final Minecraft client) {
         final int width = client.getWindow().getGuiScaledWidth();
         final int height = client.getWindow().getGuiScaledHeight();
         for (int y = height - 1; y > 0; y--) {
-            for (int x = 0; x < width; x++) {
+            for (int x = width - 1; x >= 0; x--) {
                 final ActiveTextCollector.ClickableStyleFinder finder =
                         new ActiveTextCollector.ClickableStyleFinder(client.font, x, y);
                 client.gui
@@ -368,7 +375,7 @@ public final class ContainerExportShowcase {
                                 ChatComponent.DisplayMode.FOREGROUND);
                 final Style style = finder.result();
                 if (style != null && style.getClickEvent() instanceof ClickEvent.OpenFile) {
-                    return new Vec2(x + LINK_INSET_X, y - LINK_INSET_Y);
+                    return new Vec2(x - LINK_INSET_X, y - LINK_INSET_Y);
                 }
             }
         }
