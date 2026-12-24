@@ -28,6 +28,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -116,6 +117,15 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                     final Set<Path> before = files(directory, ".json");
                     context.getInput().pressKey(InputConstants.KEY_F8);
                     final Path exported = onlyNew(directory, ".json", before);
+                    context.runOnClient(
+                            client ->
+                                    ContainerExport.handleInput(
+                                            InputConstants.Type.KEYBOARD.getOrCreate(
+                                                    InputConstants.KEY_F8),
+                                            InputConstants.REPEAT));
+                    check(
+                            onlyNew(directory, ".json", before).equals(exported),
+                            "holding F8 exports once");
                     final JsonObject data = json(exported);
                     check(data.get("size").getAsInt() == 63, "all chest and player slots");
                     check(data.get("rows").getAsInt() == 3, "chest row count");
@@ -249,29 +259,7 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                                     }
                                 }
                             });
-                    final double[] cursor =
-                            context.computeOnClient(
-                                    client -> {
-                                        final var screen = client.gui.screen();
-                                        return new double[] {
-                                            (screen.width / 2 - 88 + 16)
-                                                    * (double) client.getWindow().getScreenWidth()
-                                                    / screen.width,
-                                            (screen.height / 2 - 84 + 26)
-                                                    * (double) client.getWindow().getScreenHeight()
-                                                    / screen.height
-                                        };
-                                    });
-                    context.getInput().setCursorPos(cursor[0], cursor[1]);
-                    context.waitFor(
-                            client ->
-                                    ((ContainerScreenAccessMixin) client.gui.screen())
-                                                            .containerexport$hoveredSlot()
-                                                    != null
-                                            && ((ContainerScreenAccessMixin) client.gui.screen())
-                                                            .containerexport$hoveredSlot()
-                                                            .index
-                                                    == 0);
+                    hoverSlot(context, 0, 16, 26);
                     final Set<Path> sessionsBefore = files(directory, ".jsonl");
                     context.getInput().pressKey(InputConstants.KEY_F9);
                     final Path session = onlyNew(directory, ".jsonl", sessionsBefore);
@@ -405,6 +393,52 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                             client ->
                                     ContainerExport.EXPORT.setKey(
                                             ContainerExport.EXPORT.getDefaultKey()));
+
+                    final Set<Path> beforeLeaving = files(directory, ".json");
+                    context.getInput().pressKey(InputConstants.KEY_F10);
+                    context.waitFor(
+                            client -> files(directory, ".json").size() > beforeLeaving.size());
+                    ClientGameTestServers.disconnectFromDedicatedServer(context);
+                    ClientGameTestServers.connectToDedicatedServer(context, server);
+                    final Set<Path> afterRejoining = files(directory, ".json");
+                    context.runOnClient(
+                            client -> client.gui.setScreen(new InventoryScreen(client.player)));
+                    context.waitTicks(SETTLED_PAGE_TICKS);
+                    check(
+                            files(directory, ".json").equals(afterRejoining),
+                            "leaving the server turns auto-export off");
+                    final Set<Path> earlierSessions = files(directory, ".jsonl");
+                    hoverSlot(context, 9, 16, 93);
+                    context.getInput().pressKey(InputConstants.KEY_F9);
+                    onlyNew(directory, ".jsonl", earlierSessions);
+                });
+    }
+
+    /**
+     * Moves the cursor to a point of the open container's texture, over the slot with this index.
+     */
+    private static void hoverSlot(
+            final ClientGameTestContext context, final int index, final int x, final int y) {
+        final double[] cursor =
+                context.computeOnClient(
+                        client -> {
+                            final var screen = client.gui.screen();
+                            return new double[] {
+                                (screen.width / 2 - 88 + x)
+                                        * (double) client.getWindow().getScreenWidth()
+                                        / screen.width,
+                                (screen.height / 2 - 84 + y)
+                                        * (double) client.getWindow().getScreenHeight()
+                                        / screen.height
+                            };
+                        });
+        context.getInput().setCursorPos(cursor[0], cursor[1]);
+        context.waitFor(
+                client -> {
+                    final Slot hovered =
+                            ((ContainerScreenAccessMixin) client.gui.screen())
+                                    .containerexport$hoveredSlot();
+                    return hovered != null && hovered.index == index;
                 });
     }
 
