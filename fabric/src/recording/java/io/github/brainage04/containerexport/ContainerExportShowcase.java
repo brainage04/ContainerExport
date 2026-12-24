@@ -196,7 +196,7 @@ public final class ContainerExportShowcase {
         ClientGameTestRecorder.clearTable();
         this.stage(
                 "menu.folder",
-                "Click the message to open the folder",
+                "The message is a link to the file",
                 "Each export is a new file named after its menu",
                 () -> {
                     this.context.getInput().pressKey(options -> options.keyChat);
@@ -262,8 +262,8 @@ public final class ContainerExportShowcase {
         final Set<Path> pages = this.exports();
         this.stage(
                 "inventory.export",
-                "Every container screen works",
-                "Chests, trades, server menus, your inventory",
+                "Your inventory works too",
+                "F8 exports everything you carry",
                 () -> {
                     ClientGameTestPlayerActions.click(
                             this.context, options -> options.keyInventory);
