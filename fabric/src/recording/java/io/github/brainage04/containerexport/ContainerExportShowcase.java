@@ -97,8 +97,12 @@ public final class ContainerExportShowcase {
     private static final int SETTLED_TICKS = 15;
     private static final int TIMEOUT_TICKS = 200;
 
-    /** An open menu dims the caption, so the caption shows this long before it. */
-    private static final int CAPTION_TICKS = 12;
+    /** The hand waits this long after a menu opens, or its first movement would fall before the menu's first picture. */
+    private static final int MENU_OPEN_TICKS = 3;
+
+    private static final int EXPORT_TICKS = 24;
+    private static final int LOOK_TICKS = 16;
+    private static final Vec3 BESIDE_SHOPKEEPER = SHOPKEEPER_FACE.add(-0.8D, -0.3D, 0.0D);
 
     private final ClientGameTestContext context;
     private final TestDedicatedServerContext server;
@@ -152,6 +156,8 @@ public final class ContainerExportShowcase {
                 });
         // The server is slow for a moment after the join, which the TPS line would show.
         this.context.waitTicks(JOINED_TICKS);
+        // The items above earned an advancement, which the chat still shows.
+        this.clear();
 
         this.stage(
                 "menu.vanilla",
@@ -164,7 +170,6 @@ public final class ContainerExportShowcase {
                     this.press(InputConstants.KEY_F2);
                     ClientGameTestCommands.awaitChat(this.context, "Saved screenshot as");
                     this.leave();
-                    this.rest(16);
                 });
 
         this.clear();
@@ -180,7 +185,7 @@ public final class ContainerExportShowcase {
                     ClientGameTestCommands.awaitChat(this.context, "Exported 63 slots to");
                     this.leave();
                     this.showMenuFile(this.newest(none));
-                    this.rest(50);
+                    this.lookAround();
                 });
         ClientGameTestRecorder.clearTable();
         this.stage(
@@ -188,7 +193,6 @@ public final class ContainerExportShowcase {
                 "Click the message to open the folder",
                 "Each export is a new file named after its menu",
                 () -> {
-                    this.rest(CAPTION_TICKS);
                     this.context.getInput().pressKey(options -> options.keyChat);
                     this.context.waitForScreen(ChatScreen.class);
                     ClientGameTestMouse.glideTo(
@@ -212,7 +216,7 @@ public final class ContainerExportShowcase {
                     }
                     this.leave();
                     this.showHoveredFile(this.newest(menus));
-                    this.rest(36);
+                    this.lookAround();
                 });
         this.clear();
 
@@ -238,14 +242,13 @@ public final class ContainerExportShowcase {
                 () -> {
                     this.press(InputConstants.KEY_F10);
                     ClientGameTestCommands.awaitChat(this.context, "Auto-export enabled");
-                    this.rest(CAPTION_TICKS);
                     this.visitShop();
+                    this.rest(EXPORT_TICKS);
                     this.waitForExports(before, 1);
                     this.click(NEXT_PAGE);
+                    this.rest(EXPORT_TICKS);
                     this.waitForExports(before, 2);
-                    this.rest(8);
                     this.leave();
-                    this.rest(16);
                 });
         this.press(InputConstants.KEY_F10);
         this.clear();
@@ -256,7 +259,6 @@ public final class ContainerExportShowcase {
                 "Every container screen works",
                 "Chests, trades, server menus, your inventory",
                 () -> {
-                    this.rest(CAPTION_TICKS);
                     ClientGameTestPlayerActions.click(
                             this.context, options -> options.keyInventory);
                     this.context.waitForScreen(InventoryScreen.class);
@@ -264,7 +266,6 @@ public final class ContainerExportShowcase {
                     ClientGameTestCommands.awaitChat(this.context, "Exported 46 slots to");
                     this.leave();
                     this.newest(pages);
-                    this.rest(20);
                 });
         this.clear();
 
@@ -274,12 +275,10 @@ public final class ContainerExportShowcase {
                 "Change any of the keys",
                 "Also to a mouse button",
                 () -> {
-                    this.rest(CAPTION_TICKS);
                     ClientGameTestMouse.click(
                             this.context, this.exportKeyButton(), InputConstants.MOUSE_BUTTON_LEFT);
                     this.rest(6);
                     ClientGameTestPlayerActions.clickMouse(this.context, SIDE_MOUSE_BUTTON);
-                    this.rest(14);
                 });
         this.context.setScreen(() -> null);
         final Set<Path> beforeMouse = this.exports();
@@ -294,7 +293,6 @@ public final class ContainerExportShowcase {
                     ClientGameTestCommands.awaitChat(this.context, "Exported 63 slots to");
                     this.leave();
                     this.newest(beforeMouse);
-                    this.rest(20);
                 });
     }
 
@@ -322,7 +320,6 @@ public final class ContainerExportShowcase {
     }
 
     private void visitShop() {
-        this.rest(CAPTION_TICKS);
         ClientGameTestPlayerActions.requireLookingAtEntity(
                 this.context,
                 this.context.computeOnClient(
@@ -337,6 +334,14 @@ public final class ContainerExportShowcase {
         this.context.waitForScreen(ContainerScreen.class);
         this.context.waitFor(
                 client -> client.player.containerMenu.getSlot(WARES[0]).hasItem(), TIMEOUT_TICKS);
+        this.rest(MENU_OPEN_TICKS);
+    }
+
+    /** Keeps the picture moving while the viewer reads the table. */
+    private void lookAround() {
+        ClientGameTestPlayerActions.turnTowards(this.context, BESIDE_SHOPKEEPER, LOOK_TICKS);
+        this.rest(6);
+        ClientGameTestPlayerActions.turnTowards(this.context, SHOPKEEPER_FACE, LOOK_TICKS);
     }
 
     private void leave() {
