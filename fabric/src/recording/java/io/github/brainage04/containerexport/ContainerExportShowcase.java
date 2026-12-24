@@ -97,7 +97,10 @@ public final class ContainerExportShowcase {
     private static final int SETTLED_TICKS = 15;
     private static final int TIMEOUT_TICKS = 200;
 
-    /** The hand waits this long after a menu opens, or its first movement would fall before the menu's first picture. */
+    /**
+     * The hand waits this long after a menu opens, or its first movement would fall before the
+     * menu's first picture.
+     */
     private static final int MENU_OPEN_TICKS = 3;
 
     private static final int EXPORT_TICKS = 24;
@@ -144,6 +147,9 @@ public final class ContainerExportShowcase {
                     client.options.broadcastOptions();
                 });
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
+        // Chunks are first drawn when the camera turns to them, so it makes the film's one turn here too.
+        ClientGameTestPlayerActions.lookAt(this.context, BESIDE_SHOPKEEPER);
+        this.context.waitTicks(SETTLED_TICKS);
         ClientGameTestPlayerActions.lookAt(this.context, SHOPKEEPER_FACE);
         this.server.runOnServer(
                 minecraftServer -> {
