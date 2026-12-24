@@ -13,6 +13,7 @@ import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestStages;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestWaits;
 import io.github.brainage04.minecraftmodconventions.FilmMeasurements;
+import io.github.brainage04.minecraftmodconventions.PerformanceOverlayPlacement;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -247,7 +248,7 @@ public final class ContainerExportShowcase {
         this.stage(
                 "auto.export",
                 "F10 exports every menu by itself",
-                "Also when the server changes the page of an open menu",
+                "Also each page of a server's menu",
                 () -> {
                     this.press(InputConstants.KEY_F10);
                     ClientGameTestCommands.awaitChat(this.context, "Auto-export enabled");
@@ -279,6 +280,9 @@ public final class ContainerExportShowcase {
         this.clear();
 
         this.openKeyBinds();
+        // The list of keys fills the screen, and the panel would cover their names.
+        ClientGameTestRecorder.placePerformanceOverlay(
+                this.context, PerformanceOverlayPlacement.HIDDEN);
         this.stage(
                 "keys.rebind",
                 "Change any of the keys",
@@ -290,6 +294,8 @@ public final class ContainerExportShowcase {
                     ClientGameTestPlayerActions.clickMouse(this.context, SIDE_MOUSE_BUTTON);
                 });
         this.context.setScreen(() -> null);
+        ClientGameTestRecorder.placePerformanceOverlay(
+                this.context, PerformanceOverlayPlacement.TOP_LEFT);
         final Set<Path> beforeMouse = this.exports();
         this.stage(
                 "keys.mouse",
