@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
 import io.github.brainage04.containerexport.mixin.ContainerScreenAccessMixin;
+import io.github.brainage04.minecraftmodconventions.ClientGameTestCommands;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -405,6 +406,15 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                             client ->
                                     ContainerExport.EXPORT.setKey(
                                             ContainerExport.EXPORT.getDefaultKey()));
+                    context.setScreen(() -> null);
+                    context.getInput().pressKey(InputConstants.KEY_F8);
+                    ClientGameTestCommands.awaitChat(
+                            context,
+                            "[ContainerExport] Exported 63 slots to ",
+                            "[ContainerExport] Exported 1 slot to ",
+                            "[ContainerExport] Auto-export enabled",
+                            "[ContainerExport] Auto-export disabled",
+                            "[ContainerExport] Open a container or inventory screen first");
                 });
     }
 
