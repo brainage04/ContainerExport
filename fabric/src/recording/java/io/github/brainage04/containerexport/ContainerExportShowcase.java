@@ -91,7 +91,7 @@ public final class ContainerExportShowcase {
     private static final int SIDE_MOUSE_BUTTON = 4;
     private static final int JOINED_TICKS = 100;
     private static final int ROW_HEIGHT = 20;
-    private static final int LINK_INSET_X = 60;
+    private static final int LINK_INSET_X = 2;
     private static final int LINK_INSET_Y = 4;
 
     private static final int LOAD_TIMEOUT_TICKS = 2400;
