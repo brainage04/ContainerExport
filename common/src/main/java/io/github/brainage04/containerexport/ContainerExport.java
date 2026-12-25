@@ -77,7 +77,7 @@ public final class ContainerExport {
             resetScreen();
             feedback(
                     Component.literal("Auto-Export is now ")
-                            .withStyle(ChatFormatting.WHITE)
+                            .withStyle(ChatFormatting.GREEN)
                             .append(
                                     autoEnabled
                                             ? Component.literal("On")
