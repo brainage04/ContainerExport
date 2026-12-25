@@ -416,8 +416,8 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                             context,
                             "[ContainerExport] Exported 63 slots to ",
                             "[ContainerExport] Exported 1 slot to ",
-                            "[ContainerExport] Auto-export enabled",
-                            "[ContainerExport] Auto-export disabled",
+                            "[ContainerExport] Auto-Export is now On.",
+                            "[ContainerExport] Auto-Export is now Off.",
                             "[ContainerExport] Open a container or inventory screen first");
                 });
     }

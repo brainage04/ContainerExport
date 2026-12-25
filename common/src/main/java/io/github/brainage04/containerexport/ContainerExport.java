@@ -75,7 +75,16 @@ public final class ContainerExport {
         if (key == AUTO) {
             autoEnabled = !autoEnabled;
             resetScreen();
-            feedback(Component.literal("Auto-export " + (autoEnabled ? "enabled" : "disabled")));
+            feedback(
+                    Component.literal("Auto-Export is now ")
+                            .withStyle(ChatFormatting.WHITE)
+                            .append(
+                                    autoEnabled
+                                            ? Component.literal("On")
+                                                    .withStyle(ChatFormatting.GREEN)
+                                            : Component.literal("Off")
+                                                    .withStyle(ChatFormatting.RED))
+                            .append("."));
         } else if (client.gui.screen() instanceof AbstractContainerScreen<?> screen) {
             if (key == EXPORT) {
                 exportContainer(client, screen);
@@ -173,21 +182,21 @@ public final class ContainerExport {
 
     private static void success(final int slots, final Path file) {
         feedback(
-                Component.literal(
-                                "Exported "
-                                        + slots
-                                        + (slots == 1 ? " slot to " : " slots to ")
-                                        + file.getFileName())
-                        .withStyle(
-                                style ->
-                                        style.withColor(ChatFormatting.GREEN)
-                                                .withClickEvent(
-                                                        new ClickEvent.OpenFile(
-                                                                file.getParent().toAbsolutePath()))
-                                                .withHoverEvent(
-                                                        new HoverEvent.ShowText(
-                                                                Component.literal(
-                                                                        "Open export folder")))));
+                Component.literal("Exported " + slots + (slots == 1 ? " slot to " : " slots to "))
+                        .withStyle(ChatFormatting.GREEN)
+                        .append(
+                                Component.literal(file.getFileName().toString())
+                                        .withStyle(
+                                                style ->
+                                                        style.withColor(ChatFormatting.AQUA)
+                                                                .withClickEvent(
+                                                                        new ClickEvent.OpenFile(
+                                                                                file.getParent()
+                                                                                        .toAbsolutePath()))
+                                                                .withHoverEvent(
+                                                                        new HoverEvent.ShowText(
+                                                                                Component.literal(
+                                                                                        "Open export folder"))))));
     }
 
     private static void failed(final Exception failure) {
