@@ -250,7 +250,7 @@ public final class ContainerExportShowcase {
                 "Also each page of a server's menu",
                 () -> {
                     this.press(InputConstants.KEY_F10);
-                    ClientGameTestCommands.awaitChat(this.context, "Auto-export enabled");
+                    ClientGameTestCommands.awaitChat(this.context, "Auto-Export is now On.");
                     this.visitShop();
                     this.rest(EXPORT_TICKS);
                     this.waitForExports(before, 1);
