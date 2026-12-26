@@ -13,7 +13,6 @@ import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestStages;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestWaits;
 import io.github.brainage04.minecraftmodconventions.FilmMeasurements;
-import io.github.brainage04.minecraftmodconventions.PerformanceOverlayPlacement;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -87,6 +86,7 @@ public final class ContainerExportShowcase {
     private static final int SLOT_CENTRE = 8;
     private static final int[] WARES = {10, 11, 12, 13, 14, 15, 16};
     private static final int NEXT_PAGE = 26;
+    private static final int GUI_SCALE = 2;
     private static final double SHOP_REACH = 8.0D;
     private static final int SIDE_MOUSE_BUTTON = 4;
     private static final int JOINED_TICKS = 100;
@@ -143,8 +143,12 @@ public final class ContainerExportShowcase {
         // The server sends chunks only as far as the client last asked for.
         ClientGameTestStages.allowSettingForTake(
                 this.context, "renderDistance", "Load the whole scene before the film starts");
+        ClientGameTestStages.allowSettingForTake(
+                this.context, "guiScale", "The names of the keys fit between the film's panels");
         this.context.runOnClient(
                 client -> {
+                    client.options.guiScale().set(GUI_SCALE);
+                    client.resizeGui();
                     client.options.renderDistance().set(VIEW_CHUNKS);
                     client.options.broadcastOptions();
                 });
@@ -282,9 +286,6 @@ public final class ContainerExportShowcase {
         this.clear();
 
         this.openKeyBinds();
-        // The list of keys fills the screen, and the panel would cover their names.
-        ClientGameTestRecorder.placePerformanceOverlay(
-                this.context, PerformanceOverlayPlacement.HIDDEN);
         this.stage(
                 "keys.rebind",
                 "Change any of the keys",
@@ -296,8 +297,6 @@ public final class ContainerExportShowcase {
                     ClientGameTestPlayerActions.clickMouse(this.context, SIDE_MOUSE_BUTTON);
                 });
         this.context.setScreen(() -> null);
-        ClientGameTestRecorder.placePerformanceOverlay(
-                this.context, PerformanceOverlayPlacement.TOP_LEFT);
         final Set<Path> beforeMouse = this.exports();
         this.stage(
                 "keys.mouse",
