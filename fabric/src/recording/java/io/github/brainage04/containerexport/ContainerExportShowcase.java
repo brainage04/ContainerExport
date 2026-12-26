@@ -151,7 +151,6 @@ public final class ContainerExportShowcase {
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
         // A chunk is first drawn when the camera turns to it, so it turns past the film's view
         // here.
-        // here too.
         ClientGameTestPlayerActions.lookAt(this.context, FAR_BESIDE_SHOPKEEPER);
         ClientGameTestWaits.waitForWholeView(this.context, SETTLED_TICKS, LOAD_TIMEOUT_TICKS);
         ClientGameTestPlayerActions.lookAt(this.context, SHOPKEEPER_FACE);
@@ -358,6 +357,8 @@ public final class ContainerExportShowcase {
                 this.context,
                 "the table of the exported file",
                 "A still picture would end before anybody has read the table");
+        ClientGameTestStages.allowTurn(
+                this.context, "The picture moves while the viewer reads the table");
         ClientGameTestPlayerActions.turnTowards(this.context, BESIDE_SHOPKEEPER, LOOK_TICKS);
         this.rest(6);
         ClientGameTestPlayerActions.turnTowards(this.context, SHOPKEEPER_FACE, LOOK_TICKS);
