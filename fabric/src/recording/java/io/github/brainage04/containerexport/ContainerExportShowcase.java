@@ -177,7 +177,10 @@ public final class ContainerExportShowcase {
                     this.pointAt(WARES[2]);
                     this.rest(10);
                     this.press(InputConstants.KEY_F2);
-                    ClientGameTestCommands.awaitChat(this.context, "Saved screenshot as");
+                    ClientGameTestStages.hold(
+                            () ->
+                                    ClientGameTestCommands.awaitChat(
+                                            this.context, "Saved screenshot as"));
                     this.leave();
                 });
 
