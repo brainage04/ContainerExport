@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${mod_version}",
+	"name": "${mod_name}",
+	"description": "Exports the contents of open containers and hovered items as JSON",
+	"authors": [
+		"brainage04"
+	],
+	"contact": {
+		"homepage": "https://github.com/brainage04/ContainerExport",
+		"sources": "https://github.com/brainage04/ContainerExport",
+		"issues": "https://github.com/brainage04/ContainerExport/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/containerexport/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.brainage04.containerexport.fabric.ContainerExportFabric"
+		]
+	},
+	"mixins": [
+		"containerexport.client.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*"
+	},
+	"accessWidener": "containerexport.accesswidener"
+}

@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"package": "io.github.brainage04.containerexport.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ClientPacketListenerMixin",
+		"ContainerScreenAccessMixin",
+		"MenuTypeAccessMixin",
+		"KeyboardHandlerMixin",
+		"MouseHandlerMixin",
+		"MinecraftMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

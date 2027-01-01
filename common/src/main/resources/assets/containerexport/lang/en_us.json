@@ -1,0 +1,6 @@
+{
+  "key.category.containerexport.exports": "Container Export",
+  "key.containerexport.container": "Export Open Container",
+  "key.containerexport.hovered": "Append Hovered Item Export",
+  "key.containerexport.auto": "Toggle Automatic Container Export"
+}
