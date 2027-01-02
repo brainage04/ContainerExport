@@ -35,7 +35,7 @@ public final class ExportFiles {
     public Path hovered(final Path directory, final JsonObject data) throws IOException {
         Files.createDirectories(directory);
         final String line = COMPACT.toJson(data) + "\n";
-        if (this.sessionFile == null) {
+        if (this.sessionFile == null || !directory.equals(this.sessionFile.getParent())) {
             this.sessionFile =
                     this.create(
                             directory,
