@@ -8,7 +8,9 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -36,6 +38,7 @@ public final class ContainerExport {
     private static final int DELTA_QUIET_TICKS = 10;
     private static final ExportFiles FILES = new ExportFiles();
     private static boolean autoEnabled;
+    private static ClientPacketListener connection;
     private static AbstractContainerMenu synchronizedMenu;
     private static Page exported;
     private static Page pending;
@@ -65,14 +68,15 @@ public final class ContainerExport {
 
     private static boolean acceptsInput() {
         final Minecraft client = Minecraft.getInstance();
-        // Leave Controls, text fields, and other non-container screens to vanilla input handling.
+        final Screen screen = client.gui.screen();
+        // Leave Controls, chat, and other non-container screens to vanilla input handling.
         return client.player != null
-                && (client.gui.screen() == null
-                        || client.gui.screen() instanceof AbstractContainerScreen<?>);
+                && (screen == null || screen instanceof AbstractContainerScreen<?>);
     }
 
     private static void perform(final KeyMapping key) {
         final Minecraft client = Minecraft.getInstance();
+        updateConnection(client);
         if (key == AUTO) {
             autoEnabled = !autoEnabled;
             resetScreen();
@@ -130,6 +134,7 @@ public final class ContainerExport {
     // Called after vanilla applies a full content packet, including when auto is off. A screen
     // opening or a single slot arriving does not mean that the remaining slots are empty.
     public static void contentsReceived(final Minecraft client, final int id, final int size) {
+        updateConnection(client);
         final AbstractContainerMenu menu = client.player.containerMenu;
         if (id != menu.containerId) {
             return;
@@ -143,19 +148,37 @@ public final class ContainerExport {
         }
     }
 
-    public static void tick(final Minecraft client) {
-        if (client.player == null || client.getConnection() == null) {
+    // Input and full contents can arrive before the first tick on a new connection.
+    private static void updateConnection(final Minecraft client) {
+        final ClientPacketListener current = client.getConnection();
+        if (connection != current) {
+            connection = current;
             autoEnabled = false;
             synchronizedMenu = null;
             FILES.endSession();
             resetScreen();
+        }
+    }
+
+    public static void tick(final Minecraft client) {
+        updateConnection(client);
+        if (client.player == null || connection == null) {
             return;
         }
         if (client.player.containerMenu != synchronizedMenu) {
             synchronizedMenu = null;
         }
-        if (!autoEnabled || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
+        if (!autoEnabled) {
             resetScreen();
+            return;
+        }
+        if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
+            pending = null;
+            if (client.gui.screen() == null
+                    || (exported != null
+                            && exported.screen.getMenu() != client.player.containerMenu)) {
+                resetScreen();
+            }
             return;
         }
         // Inventory screens are local and do not get a fresh content packet on open.
@@ -195,11 +218,15 @@ public final class ContainerExport {
     private static final class Page {
         private final AbstractContainerScreen<?> screen;
         private final ItemStack[] slots;
+        private final boolean ignorePlayerSlots;
         private Component title;
 
         Page(final AbstractContainerScreen<?> screen) {
             this.screen = screen;
             this.slots = new ItemStack[screen.getMenu().slots.size()];
+            // A shop's own items identify its page; player inventory changes are not page turns.
+            // Local inventory screens are different: their player slots are the page.
+            this.ignorePlayerSlots = screen.getMenu().containerId != 0;
         }
 
         // Keep one mutable candidate during an animation. Only changed stacks need a new copy.
@@ -211,7 +238,10 @@ public final class ContainerExport {
             for (int i = 0; i < this.slots.length; i++) {
                 final Slot slot = this.screen.getMenu().getSlot(i);
                 if (!this.matchesSlot(i, slot, inventory)) {
-                    this.slots[i] = slot.container == inventory ? null : slot.getItem().copy();
+                    this.slots[i] =
+                            this.ignorePlayerSlots && slot.container == inventory
+                                    ? null
+                                    : slot.getItem().copy();
                     changed = true;
                 }
             }
@@ -219,10 +249,10 @@ public final class ContainerExport {
         }
 
         private boolean matchesSlot(final int i, final Slot slot, final Inventory inventory) {
-            // Player-only updates don't turn a shop into a different page.
-            return slot.container == inventory
-                    ? this.slots[i] == null
-                    : this.slots[i] != null && ItemStack.matches(this.slots[i], slot.getItem());
+            if (this.ignorePlayerSlots && slot.container == inventory) {
+                return this.slots[i] == null;
+            }
+            return this.slots[i] != null && ItemStack.matches(this.slots[i], slot.getItem());
         }
 
         boolean matches(final AbstractContainerScreen<?> current, final Inventory inventory) {
@@ -243,6 +273,7 @@ public final class ContainerExport {
     private static void resetScreen() {
         exported = null;
         pending = null;
+        stableTicks = 0;
     }
 
     private static Path directory(final Minecraft client) {

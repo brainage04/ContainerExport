@@ -487,6 +487,26 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                     check(
                             inventory.get("size").getAsInt() == 46,
                             "player inventory screen exported");
+                    final Set<Path> beforeInventoryAuto = files(directory, ".json");
+                    context.getInput().pressKey(InputConstants.KEY_F10);
+                    onlyNew(directory, ".json", beforeInventoryAuto);
+                    final Set<Path> beforeInventoryUpdate = files(directory, ".json");
+                    context.runOnClient(
+                            client ->
+                                    client.player
+                                            .getInventory()
+                                            .setItem(9, new ItemStack(Items.APPLE, 6)));
+                    context.waitTicks(SETTLED_PAGE_TICKS);
+                    final JsonObject updated =
+                            json(onlyNew(directory, ".json", beforeInventoryUpdate))
+                                    .getAsJsonArray("slots")
+                                    .get(9)
+                                    .getAsJsonObject();
+                    check(
+                            updated.get("itemId").getAsString().equals("minecraft:apple")
+                                    && updated.get("count").getAsInt() == 6,
+                            "auto export tracks local player inventory screen changes");
+                    context.getInput().pressKey(InputConstants.KEY_F10);
                     // Rebinding must affect the input path, not just the Controls display.
                     for (InputConstants.Key key :
                             List.of(
