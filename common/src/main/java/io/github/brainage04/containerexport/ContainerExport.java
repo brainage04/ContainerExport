@@ -8,6 +8,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -118,7 +119,9 @@ public final class ContainerExport {
 
     private static void exportHovered(
             final Minecraft client, final AbstractContainerScreen<?> screen) {
-        final Slot slot = ((ContainerScreenAccessMixin) screen).containerexport$hoveredSlot();
+        final SlotWidget widget =
+                ((ContainerScreenAccessMixin) screen).containerexport$hoveredSlot();
+        final Slot slot = widget == null ? null : widget.slot();
         if (slot == null || !slot.hasItem()) {
             error("No item is hovered");
             return;

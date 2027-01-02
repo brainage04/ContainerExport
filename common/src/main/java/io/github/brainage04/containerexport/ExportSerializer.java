@@ -6,11 +6,11 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import io.github.brainage04.containerexport.mixin.ContainerScreenAccessMixin;
 import io.github.brainage04.containerexport.mixin.MenuTypeAccessMixin;
 import java.time.OffsetDateTime;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
@@ -121,8 +121,7 @@ public final class ExportSerializer {
         final boolean previous = this.client.options.advancedItemTooltips;
         try {
             this.client.options.advancedItemTooltips = advanced;
-            final List<Component> lines =
-                    ((ContainerScreenAccessMixin) this.screen).containerexport$tooltip(stack);
+            final List<Component> lines = Screen.getTooltipFromItem(this.client, stack);
             final JsonArray result = new JsonArray();
             for (Component line : lines) {
                 result.add(this.text(line));

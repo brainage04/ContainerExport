@@ -1,6 +1,6 @@
 # ContainerExport
 
-ContainerExport is a client-only Fabric and NeoForge mod for Minecraft 26.3 that saves the item data and text already visible in container screens as JSON. It is useful for comparing server shop, kit, perk and recipe menus with a local implementation, without taking screenshots.
+ContainerExport is a client-only Fabric and NeoForge mod for Minecraft 26.4.1 that saves the item data and text already visible in container screens as JSON. It is useful for comparing server shop, kit, perk and recipe menus with a local implementation, without taking screenshots.
 
 ## Features
 
@@ -13,9 +13,9 @@ ContainerExport is a client-only Fabric and NeoForge mod for Minecraft 26.3 that
 
 ## Requirements
 
-- Minecraft 26.3
+- Minecraft 26.4.1
 - Java 25+
-- [Fabric Loader](https://fabricmc.net/use/) 0.19.5+ with [Fabric API](https://modrinth.com/mod/fabric-api) ([download the latest release](https://modrinth.com/mod/fabric-api/versions)), or [NeoForge](https://neoforged.net/) 26.3.0.99+
+- [Fabric Loader](https://fabricmc.net/use/) 0.20.0+ with [Fabric API](https://modrinth.com/mod/fabric-api) ([download the latest release](https://modrinth.com/mod/fabric-api/versions)), or [NeoForge](https://neoforged.net/) 26.4.0.0-beta+
 
 ## Commands/Keybinds
 

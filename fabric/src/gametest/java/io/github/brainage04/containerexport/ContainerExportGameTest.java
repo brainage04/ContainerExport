@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -226,11 +227,9 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                                     client.options.advancedItemTooltips = advanced;
                                     try {
                                         final var actual =
-                                                ((ContainerScreenAccessMixin) screen)
-                                                        .containerexport$tooltip(
-                                                                screen.getMenu()
-                                                                        .getSlot(0)
-                                                                        .getItem());
+                                                Screen.getTooltipFromItem(
+                                                        client,
+                                                        screen.getMenu().getSlot(0).getItem());
                                         final JsonArray recorded =
                                                 gem.getAsJsonObject("tooltips")
                                                         .getAsJsonArray(
@@ -284,6 +283,7 @@ public final class ContainerExportGameTest implements FabricClientGameTest {
                                                     != null
                                             && ((ContainerScreenAccessMixin) client.gui.screen())
                                                             .containerexport$hoveredSlot()
+                                                            .slot()
                                                             .index
                                                     == 0);
                     final Set<Path> sessionsBefore = files(directory, ".jsonl");
